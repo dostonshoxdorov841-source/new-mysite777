@@ -1,0 +1,4389 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book Cafe — Professional POS & Ombor Tizimi</title>
+    <link
+      rel="icon"
+      type="image/png"
+      href="https://cdn-icons-png.flaticon.com/512/992/992651.ico"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root,
+      [data-theme="coffee"] {
+        --bg-main: #f7f3ee;
+        --sidebar-bg: #2c1e16;
+        --sidebar-text: #e6d8cc;
+        --sidebar-hover: rgba(255, 255, 255, 0.08);
+        --sidebar-active: #c88a4b;
+        --sidebar-active-text: #ffffff;
+        --card-bg: #ffffff;
+        --ink: #241811;
+        --muted: #7a6a5e;
+        --border: #e6ddd3;
+        --accent: #b07236;
+        --accent-hover: #965d27;
+        --accent-soft: rgba(176, 114, 54, 0.12);
+        --input-bg: #fcfaf8;
+        --th-bg: #f2ebe3;
+        --shadow: 0 4px 20px rgba(44, 30, 22, 0.06);
+      }
+      [data-theme="minimal"] {
+        --bg-main: #f1f5f9;
+        --sidebar-bg: #0f172a;
+        --sidebar-text: #cbd5e1;
+        --sidebar-hover: rgba(255, 255, 255, 0.06);
+        --sidebar-active: #2563eb;
+        --sidebar-active-text: #ffffff;
+        --card-bg: #ffffff;
+        --ink: #0f172a;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --accent: #2563eb;
+        --accent-hover: #1d4ed8;
+        --accent-soft: rgba(37, 99, 235, 0.1);
+        --input-bg: #f8fafc;
+        --th-bg: #f8fafc;
+        --shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+      }
+      [data-theme="dark"] {
+        --bg-main: #090d16;
+        --sidebar-bg: #111827;
+        --sidebar-text: #9ca3af;
+        --sidebar-hover: rgba(255, 255, 255, 0.05);
+        --sidebar-active: #10b981;
+        --sidebar-active-text: #042f2e;
+        --card-bg: #131b2e;
+        --ink: #f3f4f6;
+        --muted: #9ca3af;
+        --border: #1f2937;
+        --accent: #10b981;
+        --accent-hover: #059669;
+        --accent-soft: rgba(16, 185, 129, 0.15);
+        --input-bg: #0d1322;
+        --th-bg: #1a233a;
+        --shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: var(--bg-main);
+        color: var(--ink);
+        font-size: 14px;
+        line-height: 1.5;
+        transition: 0.25s;
+      }
+
+      /* LOCK SCREEN */
+      #lockScreen {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #1e1510 0%, #0f172a 100%);
+        padding: 20px;
+      }
+      .lock-box {
+        width: 100%;
+        max-width: 380px;
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 36px 28px;
+        text-align: center;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.45);
+      }
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-7px);
+        }
+        75% {
+          transform: translateX(7px);
+        }
+      }
+      .lock-box.shake {
+        animation: shake 0.35s ease;
+      }
+      .lock-logo {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 16px;
+        border-radius: 18px;
+        background: var(--accent);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+      }
+      .lock-box h2 {
+        font-size: 22px;
+        font-weight: 800;
+        margin-bottom: 6px;
+      }
+      .lock-box p {
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 18px;
+      }
+      .pass-wrap {
+        position: relative;
+        margin-bottom: 12px;
+      }
+      .pass-wrap input {
+        width: 100%;
+        text-align: center;
+        font-size: 22px;
+        letter-spacing: 8px;
+        font-weight: 700;
+        padding: 14px 44px;
+        border-radius: 14px;
+        border: 2px solid var(--border);
+        background: var(--input-bg);
+        color: var(--ink);
+      }
+      .eye-btn {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        font-size: 16px;
+        cursor: pointer;
+        color: var(--muted);
+      }
+      .lock-err {
+        color: #ef4444;
+        font-size: 12.5px;
+        font-weight: 600;
+        min-height: 18px;
+        margin-bottom: 10px;
+      }
+
+      /* LAYOUT */
+      .app-layout {
+        display: flex;
+        min-height: 100vh;
+      }
+      .sidebar {
+        width: 260px;
+        background: var(--sidebar-bg);
+        color: var(--sidebar-text);
+        display: flex;
+        flex-direction: column;
+        padding: 24px 16px;
+        flex-shrink: 0;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 10px 24px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        margin-bottom: 20px;
+      }
+      .brand-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: var(--accent);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        font-weight: 800;
+      }
+      .brand h1 {
+        font-size: 18px;
+        font-weight: 800;
+        color: #fff;
+      }
+      .brand span {
+        font-size: 11.5px;
+        opacity: 0.7;
+        display: block;
+      }
+      .nav-menu {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        flex: 1;
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: transparent;
+        border: none;
+        color: var(--sidebar-text);
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: left;
+      }
+      .nav-item:hover {
+        background: var(--sidebar-hover);
+        color: #fff;
+      }
+      .nav-item.active {
+        background: var(--sidebar-active);
+        color: var(--sidebar-active-text);
+        font-weight: 700;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      }
+      .sidebar-footer {
+        padding-top: 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .main-area {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .topbar {
+        background: var(--card-bg);
+        border-bottom: 1px solid var(--border);
+        padding: 14px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+      }
+      .page-title {
+        font-size: 18px;
+        font-weight: 800;
+      }
+      .topbar-tools {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        position: relative;
+      }
+
+      .theme-switcher {
+        display: flex;
+        background: var(--bg-main);
+        padding: 4px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        gap: 2px;
+      }
+      .theme-btn {
+        padding: 6px 10px;
+        border-radius: 7px;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .theme-btn.active {
+        background: var(--card-bg);
+        color: var(--ink);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      }
+      .tool-btn {
+        padding: 8px 14px;
+        border-radius: 10px;
+        background: var(--bg-main);
+        border: 1px solid var(--border);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .tool-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      /* KALKULYATOR */
+      #calcDropdown {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: 46px;
+        width: 270px;
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 14px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        z-index: 200;
+      }
+      #calcDropdown.open {
+        display: block;
+      }
+      .calc-screen {
+        width: 100%;
+        background: var(--input-bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        font-size: 20px;
+        font-weight: 700;
+        text-align: right;
+        padding: 10px;
+        margin-bottom: 10px;
+        color: var(--ink);
+        overflow-x: auto;
+      }
+      .calc-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+      .calc-btn {
+        background: var(--bg-main);
+        border: 1px solid var(--border);
+        color: var(--ink);
+        font-weight: 700;
+        font-size: 14px;
+        padding: 10px 0;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .calc-btn.op {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: transparent;
+      }
+      .calc-btn.eq {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        grid-column: span 2;
+      }
+
+      /* CONTENT & CARDS */
+      .content-wrap {
+        padding: 26px 28px;
+        max-width: 1280px;
+        width: 100%;
+        margin: 0 auto;
+      }
+      .panel {
+        display: none;
+      }
+      .panel.active {
+        display: block;
+      }
+
+      .card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 22px;
+        box-shadow: var(--shadow);
+        margin-bottom: 20px;
+      }
+      .card-header {
+        margin-bottom: 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .card-header h2 {
+        font-size: 18px;
+        font-weight: 800;
+        margin-bottom: 2px;
+      }
+      .card-header p {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        align-items: end;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      input,
+      select {
+        width: 100%;
+        padding: 10px 13px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--input-bg);
+        color: var(--ink);
+        font: inherit;
+        font-size: 13.5px;
+      }
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+      input[readonly] {
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 700;
+        border-color: transparent;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        padding: 11px 18px;
+        border-radius: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        font: inherit;
+        transition: 0.15s;
+      }
+      .btn-primary:hover {
+        background: var(--accent-hover);
+      }
+      .btn-secondary {
+        background: var(--input-bg);
+        color: var(--ink);
+        border: 1px solid var(--border);
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        font: inherit;
+      }
+      .btn-secondary:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .btn-danger {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.25);
+        padding: 6px 11px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn-danger:hover {
+        background: rgba(239, 68, 68, 0.18);
+      }
+      .chip-btn {
+        background: var(--input-bg);
+        border: 1px solid var(--border);
+        color: var(--ink);
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .chip-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .chip-btn.active-cat {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+      .qty-step {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .qty-step button {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--input-bg);
+        color: var(--ink);
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      /* TEZKOR TAOM TUGMALARI & KATEGORIYA FILTRI */
+      .cat-filter-bar {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      .quick-menu-bar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+        padding-bottom: 14px;
+        border-bottom: 1px dashed var(--border);
+      }
+      .quick-dish-btn {
+        background: var(--accent-soft);
+        border: 1px solid transparent;
+        color: var(--accent);
+        padding: 7px 12px;
+        border-radius: 10px;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.15s;
+      }
+      .quick-dish-btn:hover {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      /* STOLLAR GRIDI */
+      .tables-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+        gap: 16px;
+      }
+      .table-card {
+        background: var(--card-bg);
+        border: 2px solid var(--border);
+        border-radius: 16px;
+        padding: 18px;
+        box-shadow: var(--shadow);
+        position: relative;
+        transition: 0.2s;
+      }
+      .table-card.occupied {
+        border-color: #ef4444;
+        background: rgba(239, 68, 68, 0.04);
+      }
+      .table-card.free {
+        border-color: #10b981;
+        background: rgba(16, 185, 129, 0.03);
+      }
+      .table-card.reserved {
+        border-color: #f59e0b;
+        background: rgba(245, 158, 11, 0.05);
+      }
+      .table-status {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 6px;
+      }
+      .table-card.free .table-status {
+        background: rgba(16, 185, 129, 0.15);
+        color: #059669;
+      }
+      .table-card.occupied .table-status {
+        background: rgba(239, 68, 68, 0.15);
+        color: #dc2626;
+      }
+      .table-card.reserved .table-status {
+        background: rgba(245, 158, 11, 0.18);
+        color: #d97706;
+      }
+      .table-card h3 {
+        font-size: 16px;
+        font-weight: 800;
+        margin-bottom: 6px;
+      }
+      .table-meta {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+      .table-sum {
+        font-size: 18px;
+        font-weight: 800;
+        margin-bottom: 12px;
+        color: var(--accent);
+      }
+      .table-card-actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .table-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .search-input {
+        max-width: 300px;
+      }
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 680px;
+      }
+      th,
+      td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        font-size: 13.5px;
+      }
+      th {
+        background: var(--th-bg);
+        color: var(--muted);
+        font-weight: 700;
+        font-size: 12px;
+        text-transform: uppercase;
+      }
+      tr:hover td {
+        background: var(--input-bg);
+      }
+      td.num,
+      th.num {
+        text-align: right;
+      }
+      .empty {
+        text-align: center;
+        color: var(--muted);
+        padding: 26px;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-size: 11.5px;
+        font-weight: 700;
+      }
+      .badge-cash {
+        background: rgba(16, 185, 129, 0.14);
+        color: #059669;
+      }
+      .badge-card {
+        background: rgba(59, 130, 246, 0.14);
+        color: #2563eb;
+      }
+      .badge-low {
+        background: rgba(239, 68, 68, 0.14);
+        color: #dc2626;
+      }
+      .badge-ok {
+        background: rgba(16, 185, 129, 0.14);
+        color: #059669;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+      .stat-box {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 18px;
+        box-shadow: var(--shadow);
+      }
+      .stat-box span {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .stat-box strong {
+        font-size: 21px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+      .stat-box small {
+        display: block;
+        font-size: 11.5px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .stat-box.highlight {
+        border: 2px solid var(--accent);
+        background: linear-gradient(
+          135deg,
+          var(--card-bg) 0%,
+          var(--accent-soft) 100%
+        );
+      }
+      .stat-box.highlight strong {
+        color: var(--accent);
+        font-size: 24px;
+      }
+
+      /* TOP TAOMLAR GRAFIGI */
+      .top-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .top-row {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .top-row-head {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .top-bar-bg {
+        height: 8px;
+        border-radius: 99px;
+        background: var(--bg-main);
+        overflow: hidden;
+      }
+      .top-bar-fill {
+        height: 100%;
+        border-radius: 99px;
+        background: var(--accent);
+      }
+
+      /* TERMAL CHEK MODALI & OSHXONA CHEKI */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(0, 0, 0, 0.72);
+        backdrop-filter: blur(4px);
+      }
+      .modal-overlay.open {
+        display: flex;
+      }
+      .receipt-card {
+        width: 100%;
+        max-width: 400px;
+        background: #ffffff;
+        color: #000000;
+        border-radius: 16px;
+        padding: 24px 20px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+        font-family: "Courier New", Courier, monospace;
+        font-weight: 700;
+        position: relative;
+        max-height: 94vh;
+        overflow-y: auto;
+      }
+      .receipt-top {
+        text-align: center;
+        border-bottom: 2px dashed #333;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+      }
+      .receipt-top h3 {
+        font-family: "Inter", sans-serif;
+        font-size: 20px;
+        font-weight: 800;
+        margin-bottom: 4px;
+      }
+      .receipt-top p {
+        font-family: "Inter", sans-serif;
+        font-size: 11.5px;
+        color: #222;
+        margin: 2px 0;
+      }
+      .receipt-info {
+        font-size: 12.5px;
+        border-bottom: 1px dashed #666;
+        padding-bottom: 8px;
+        margin-bottom: 8px;
+      }
+      .receipt-info div {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 3px;
+      }
+      .receipt-items {
+        list-style: none;
+        max-height: 190px;
+        overflow-y: auto;
+        margin-bottom: 10px;
+        font-size: 13px;
+      }
+      .receipt-items li {
+        display: flex;
+        justify-content: space-between;
+        padding: 4px 0;
+        border-bottom: 1px dotted #aaa;
+        gap: 8px;
+      }
+      .receipt-summary {
+        font-size: 12.5px;
+        margin-bottom: 8px;
+      }
+      .receipt-summary div {
+        display: flex;
+        justify-content: space-between;
+        padding: 2px 0;
+      }
+      .receipt-total-box {
+        display: flex;
+        justify-content: space-between;
+        font-size: 16px;
+        font-weight: 900;
+        border-top: 2px solid #000;
+        border-bottom: 2px solid #000;
+        padding: 7px 0;
+        margin-bottom: 10px;
+      }
+      .receipt-pay-box {
+        background: #f3f4f6;
+        padding: 10px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        font-family: "Inter", sans-serif;
+        font-weight: 600;
+        font-size: 12px;
+      }
+      .receipt-footer {
+        text-align: center;
+        font-family: "Inter", sans-serif;
+        font-size: 12px;
+        color: #222;
+      }
+      .receipt-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      /* TOAST */
+      #toast {
+        position: fixed;
+        bottom: 22px;
+        right: 22px;
+        z-index: 999999;
+        background: #111827;
+        color: #fff;
+        padding: 12px 18px;
+        border-radius: 12px;
+        font-size: 13.5px;
+        font-weight: 600;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+        opacity: 0;
+        transform: translateY(12px);
+        pointer-events: none;
+        transition: 0.25s;
+      }
+      #toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (max-width: 900px) {
+        .app-layout {
+          flex-direction: column;
+        }
+        .sidebar {
+          width: 100%;
+          padding: 12px 14px;
+        }
+        .nav-menu {
+          flex-direction: row;
+          overflow-x: auto;
+          padding-bottom: 4px;
+        }
+        .nav-item {
+          white-space: nowrap;
+          padding: 9px 12px;
+        }
+        .sidebar-footer {
+          display: none;
+        }
+        .form-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .stats-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 520px) {
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+        .stats-grid {
+          grid-template-columns: 1fr;
+        }
+        .content-wrap {
+          padding: 16px;
+        }
+      }
+      @media print {
+        @page {
+          size: 80mm auto;
+          margin: 0mm;
+        }
+        body * {
+          visibility: hidden !important;
+        }
+        .modal-overlay.open,
+        .modal-overlay.open * {
+          visibility: visible !important;
+        }
+        .modal-overlay.open {
+          position: absolute !important;
+          inset: 0 !important;
+          background: #fff !important;
+          align-items: flex-start !important;
+          padding: 0 !important;
+        }
+        .receipt-card {
+          box-shadow: none !important;
+          border-radius: 0 !important;
+          max-width: 100% !important;
+          max-height: none !important;
+          padding: 10px !important;
+        }
+        .receipt-actions,
+        .modal-close-btn,
+        .receipt-pay-box {
+          display: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body data-theme="coffee">
+    <!-- LOCK SCREEN -->
+    <div id="lockScreen">
+      <div class="lock-box" id="lockCard">
+        <div class="lock-logo">☕</div>
+        <h2 id="lockCafeTitle">BOOK CAFE</h2>
+        <p>Hisob-kitob tizimiga kirish uchun parolni kiriting</p>
+        <div class="pass-wrap">
+          <input
+            type="password"
+            id="loginPass"
+            placeholder="••••"
+            autocomplete="off"
+          />
+          <button type="button" class="eye-btn" id="togglePassBtn">👁️</button>
+        </div>
+        <div class="lock-err" id="loginErr"></div>
+        <button
+          type="button"
+          id="unlockBtn"
+          class="btn-primary"
+          style="width: 100%; padding: 13px; font-size: 15px"
+        >
+          Tizimga kirish
+        </button>
+      </div>
+    </div>
+
+    <!-- MIJOZ TERMAL CHEK MODALI -->
+    <div id="orderModal" class="modal-overlay">
+      <div class="receipt-card">
+        <button
+          type="button"
+          class="btn-danger modal-close-btn"
+          id="closeOrderModal"
+          style="position: absolute; right: 12px; top: 12px"
+        >
+          ✕
+        </button>
+        <div class="receipt-top">
+          <h3 id="recCafeName">☕ BOOK CAFE ☕</h3>
+          <p id="recCafeSub">Milliy taomlar va kitob choyxonasi</p>
+          <p id="recCafeAddr">
+            Manzil: Qashqadaryo viloyati, Qarshi tumani, Beshkent shahri
+          </p>
+        </div>
+        <div class="receipt-info">
+          <div>
+            <span>Chek №:</span> <strong id="receiptNumber">#CHK-001</strong>
+          </div>
+          <div>
+            <span>Sana / Vaqt:</span> <strong id="receiptDate"></strong>
+          </div>
+          <div>
+            <span>Stol raqami:</span> <strong id="receiptStol">Stol #3</strong>
+          </div>
+        </div>
+        <ul class="receipt-items" id="receiptItemsList"></ul>
+        <div class="receipt-summary">
+          <div>
+            <span>Taom/mahsulotlar:</span>
+            <strong id="receiptSubTotal">0 so‘m</strong>
+          </div>
+          <div>
+            <span>Xizmat haqi (<span id="receiptServicePct">10</span>%):</span>
+            <strong id="receiptServiceSum">0 so‘m</strong>
+          </div>
+          <div id="receiptDiscountRow" style="display: none; color: #dc2626">
+            <span>Chegirma:</span>
+            <strong id="receiptDiscountSum">0 so‘m</strong>
+          </div>
+        </div>
+        <div class="receipt-total-box">
+          <span>JAMI TO‘LOV:</span>
+          <span id="receiptTotalSum">0 so‘m</span>
+        </div>
+        <div class="receipt-pay-box" id="receiptPayControls">
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 8px;
+              margin-bottom: 8px;
+            "
+          >
+            <div>
+              <label style="margin-bottom: 3px; color: #333">To‘lov turi</label>
+              <select
+                id="receiptPayMethod"
+                style="
+                  padding: 6px 8px;
+                  font-size: 12px;
+                  background: #fff;
+                  color: #000;
+                "
+              >
+                <option value="Naqd">💵 Naqd pul</option>
+                <option value="Karta">💳 Karta / Click / Payme</option>
+                <option value="Nasiya">📒 Nasiya (Qarz daftari)</option>
+              </select>
+            </div>
+            <div>
+              <label style="margin-bottom: 3px; color: #333"
+                >Chegirma (so‘m)</label
+              >
+              <input
+                type="number"
+                id="receiptDiscount"
+                min="0"
+                placeholder="0"
+                style="
+                  padding: 6px 8px;
+                  font-size: 12px;
+                  background: #fff;
+                  color: #000;
+                "
+              />
+            </div>
+          </div>
+          <div id="debtorFieldWrap" style="display: none; margin-bottom: 8px">
+            <label style="margin-bottom: 3px; color: #b45309"
+              >Mijoz ismi / Telefon (Nasiya uchun)</label
+            >
+            <input
+              type="text"
+              id="receiptDebtorName"
+              placeholder="Masalan: Akmal +99890..."
+              style="
+                padding: 6px 8px;
+                font-size: 12px;
+                background: #fff;
+                color: #000;
+              "
+            />
+          </div>
+          <div style="margin-bottom: 6px">
+            <label style="margin-bottom: 3px; color: #333"
+              >Mijoz bergan summa (so‘m)</label
+            >
+            <input
+              type="number"
+              id="receiptCashGiven"
+              placeholder="0"
+              style="
+                padding: 6px 8px;
+                font-size: 12px;
+                background: #fff;
+                color: #000;
+              "
+            />
+          </div>
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              font-size: 12.5px;
+              font-weight: 800;
+              color: #059669;
+            "
+          >
+            <span>Qaytim:</span>
+            <span id="receiptChange">0 so‘m</span>
+          </div>
+        </div>
+        <div class="receipt-footer">
+          <p style="font-weight: 800; margin-bottom: 2px" id="recCafeFooter">
+            Osh bo‘lsin! Xush kelibsiz!
+          </p>
+          <p>Yana kelishingizni kutamiz.</p>
+        </div>
+        <div class="receipt-actions">
+          <button
+            type="button"
+            id="printReceiptBtn"
+            class="btn-primary"
+            style="flex: 1"
+          >
+            🖨️ Chek chiqarish va yopish
+          </button>
+          <button type="button" id="closeModalBtn2" class="btn-secondary">
+            Orqaga
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OSHXONA (KUXNYA) CHEKI MODALI -->
+    <div id="kitchenModal" class="modal-overlay">
+      <div class="receipt-card" style="max-width: 360px">
+        <button
+          type="button"
+          class="btn-danger modal-close-btn"
+          id="closeKitchenModal"
+          style="position: absolute; right: 12px; top: 12px"
+        >
+          ✕
+        </button>
+        <div class="receipt-top">
+          <h3>👨‍🍳 OSHXONA BUYURTMASI</h3>
+          <p>Kuxnya va bar uchun tayyorlash varaqasi</p>
+        </div>
+        <div class="receipt-info">
+          <div><span>Vaqt:</span> <strong id="kitchenTime"></strong></div>
+          <div>
+            <span>Stol:</span>
+            <strong id="kitchenTable" style="font-size: 15px">Stol #3</strong>
+          </div>
+        </div>
+        <ul
+          class="receipt-items"
+          id="kitchenItemsList"
+          style="font-size: 15px"
+        ></ul>
+        <div class="receipt-footer">
+          <p style="font-weight: 800">Tezroq tayyorlansin!</p>
+        </div>
+        <div class="receipt-actions">
+          <button
+            type="button"
+            id="printKitchenBtn"
+            class="btn-primary"
+            style="flex: 1"
+          >
+            🖨️ Kuxnyaga chop etish
+          </button>
+          <button type="button" id="closeKitchenBtn2" class="btn-secondary">
+            Yopish
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ASOSIY DASTUR -->
+    <div id="appRoot" style="display: none">
+      <div class="app-layout">
+        <aside class="sidebar">
+          <div class="brand">
+            <div class="brand-icon">☕</div>
+            <div>
+              <h1 id="brandTitle">BOOK CAFE</h1>
+              <span>POS & Ombor Tizimi</span>
+            </div>
+          </div>
+          <nav class="nav-menu">
+            <button
+              type="button"
+              class="nav-item active"
+              data-tab="tables"
+              data-title="Stollar va Zakazlar"
+            >
+              🍽️ Stollar va Zakazlar
+            </button>
+            <button
+              type="button"
+              class="nav-item"
+              data-tab="bookings"
+              data-title="Stol band qilish (Bron)"
+            >
+              📅 Stol bronlari
+            </button>
+            <button
+              type="button"
+              class="nav-item"
+              data-tab="debts"
+              data-title="Nasiya (Qarz daftari)"
+            >
+              📒 Nasiya daftari
+            </button>
+            <button
+              type="button"
+              class="nav-item"
+              data-tab="menu"
+              data-title="Menyu boshqaruvi"
+            >
+              📋 Menyu boshqaruvi
+            </button>
+            <button
+              type="button"
+              class="nav-item"
+              data-tab="warehouse"
+              data-title="Ombor (Sklad)"
+            >
+              📦 Ombor qoldig‘i
+            </button>
+            <button
+              type="button"
+              class="nav-item"
+              data-tab="incoming"
+              data-title="Tovarlar kirimi"
+            >
+              📥 Tovarlar kirimi
+            </button>
+            <button
+              type="button"
+              class="nav-item"
+              data-tab="sales"
+              data-title="Mahsulot savdosi"
+            >
+              🛒 Qo‘shimcha savdo
+            </button>
+            <button
+              type="button"
+              class="nav-item"
+              data-tab="expenses"
+              data-title="Boshqa xarajatlar"
+            >
+              💸 Boshqa xarajatlar
+            </button>
+            <button
+              type="button"
+              class="nav-item"
+              data-tab="salaries"
+              data-title="Ishchi haqqi va Smena"
+            >
+              👥 Ishchi haqqi & Smena
+            </button>
+            <button
+              type="button"
+              class="nav-item"
+              data-tab="report"
+              data-title="Umumiy hisobot & Kassa"
+            >
+              📊 Hisobot & Kassa
+            </button>
+            <button
+              type="button"
+              class="nav-item"
+              data-tab="settings"
+              data-title="Tizim sozlamalari"
+            >
+              ⚙️ Sozlamalar
+            </button>
+          </nav>
+          <div class="sidebar-footer">
+            <button type="button" class="nav-item" id="lockNowBtn">
+              🔒 Tizimni qulflash
+            </button>
+          </div>
+        </aside>
+
+        <div class="main-area">
+          <header class="topbar">
+            <div class="page-title" id="currentPageTitle">
+              Stollar va Zakazlar
+            </div>
+            <div class="topbar-tools">
+              <div class="theme-switcher">
+                <button
+                  type="button"
+                  class="theme-btn active"
+                  data-set-theme="coffee"
+                >
+                  ☕ Coffee
+                </button>
+                <button
+                  type="button"
+                  class="theme-btn"
+                  data-set-theme="minimal"
+                >
+                  💎 Minimal
+                </button>
+                <button type="button" class="theme-btn" data-set-theme="dark">
+                  🌑 Dark Pro
+                </button>
+              </div>
+              <button type="button" class="tool-btn" id="sampleReceiptBtn">
+                🧾 Namuna chek
+              </button>
+              <button type="button" class="tool-btn" id="calcToggleBtn">
+                🧮 Kalkulyator
+              </button>
+              <div id="calcDropdown">
+                <div class="calc-screen" id="calcScreen">0</div>
+                <div class="calc-grid">
+                  <button type="button" class="calc-btn" onclick="calcClear()">
+                    C
+                  </button>
+                  <button
+                    type="button"
+                    class="calc-btn op"
+                    onclick="calcAppend('/')"
+                  >
+                    ÷
+                  </button>
+                  <button
+                    type="button"
+                    class="calc-btn op"
+                    onclick="calcAppend('*')"
+                  >
+                    ×
+                  </button>
+                  <button
+                    type="button"
+                    class="calc-btn op"
+                    onclick="calcAppend('-')"
+                  >
+                    -
+                  </button>
+                  <button
+                    type="button"
+                    class="calc-btn"
+                    onclick="calcAppend('7')"
+                  >
+                    7
+                  </button>
+                  <button
+                    type="button"
+                    class="calc-btn"
+                    onclick="calcAppend('8')"
+                  >
+                    8
+                  </button>
+                  <button
+                    type="button"
+                    class="calc-btn"
+                    onclick="calcAppend('9')"
+                  >
+                    9
+                  </button>
+                  <button
+                    type="button"
+                    class="calc-btn op"
+                    onclick="calcAppend('+')"
+                  >
+                    +
+                  </button>
+                  <button
+                    type="button"
+                    class="calc-btn"
+                    onclick="calcAppend('4')"
+                  >
+                    4
+                  </button>
+                  <button
+                    type="button"
+                    class="calc-btn"
+                    onclick="calcAppend('5')"
+                  >
+                    5
+                  </button>
+                  <button
+                    type="button"
+                    class="calc-btn"
+                    onclick="calcAppend('6')"
+                  >
+                    6
+                  </button>
+                  <button type="button" class="calc-btn" onclick="calcBack()">
+                    ⌫
+                  </button>
+                  <button
+                    type="button"
+                    class="calc-btn"
+                    onclick="calcAppend('1')"
+                  >
+                    1
+                  </button>
+                  <button
+                    type="button"
+                    class="calc-btn"
+                    onclick="calcAppend('2')"
+                  >
+                    2
+                  </button>
+                  <button
+                    type="button"
+                    class="calc-btn"
+                    onclick="calcAppend('3')"
+                  >
+                    3
+                  </button>
+                  <button
+                    type="button"
+                    class="calc-btn"
+                    onclick="calcAppend('0')"
+                  >
+                    0
+                  </button>
+                  <button
+                    type="button"
+                    class="calc-btn"
+                    onclick="calcAppend('.')"
+                  >
+                    .
+                  </button>
+                  <button
+                    type="button"
+                    class="calc-btn eq"
+                    onclick="calcResult()"
+                  >
+                    =
+                  </button>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <div class="content-wrap">
+            <!-- 1. STOLLAR PANELI -->
+            <section class="panel active" id="tables">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Stollar holati va tezkor zakaz</h2>
+                    <p>
+                      Kategoriya bo‘yicha filtrlang, tezkor tugmani bosing yoki
+                      ro‘yxatdan tanlab stolga qo‘shing
+                    </p>
+                  </div>
+                  <div style="display: flex; gap: 8px; align-items: center">
+                    <label style="margin: 0; font-size: 12px"
+                      >Xizmat haqi (%):</label
+                    >
+                    <input
+                      type="number"
+                      id="serviceChargePct"
+                      min="0"
+                      max="50"
+                      value="10"
+                      style="width: 75px; padding: 6px 10px"
+                    />
+                  </div>
+                </div>
+
+                <!-- KATEGORIYA FILTRI -->
+                <div class="cat-filter-bar" id="posCategoryFilter">
+                  <button
+                    type="button"
+                    class="chip-btn active-cat"
+                    data-cat="ALL"
+                  >
+                    Barchasi
+                  </button>
+                  <button type="button" class="chip-btn" data-cat="Taom">
+                    🍲 Taom
+                  </button>
+                  <button type="button" class="chip-btn" data-cat="Shashlik">
+                    🍢 Shashlik
+                  </button>
+                  <button type="button" class="chip-btn" data-cat="Ichimlik">
+                    🫖 Ichimlik
+                  </button>
+                  <button type="button" class="chip-btn" data-cat="Salat/Non">
+                    🥗 Salat / Non
+                  </button>
+                </div>
+
+                <!-- 1 BOSISHDA TEZKOR QO'SHISH TUGMALARI -->
+                <div class="quick-menu-bar" id="quickMenuButtons"></div>
+
+                <div class="form-grid" style="margin-bottom: 14px">
+                  <div>
+                    <label>Sana</label><input type="date" id="foodDate" />
+                  </div>
+                  <div>
+                    <label>Stol raqami</label
+                    ><select id="foodClientSelect"></select>
+                  </div>
+                  <div>
+                    <label>Taom / Mahsulot</label
+                    ><select id="foodNameSelect"></select>
+                  </div>
+                  <div>
+                    <label>Miqdor</label
+                    ><input
+                      id="foodQty"
+                      type="number"
+                      min="0.1"
+                      step="0.5"
+                      value="1"
+                    />
+                  </div>
+                  <div>
+                    <label>Birlik</label
+                    ><select id="foodUnit">
+                      <option value="pors">pors</option>
+                      <option value="dona">dona</option>
+                      <option value="litr">litr</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Birlik narxi (so‘m)</label
+                    ><input
+                      id="foodPrice"
+                      type="number"
+                      min="0"
+                      value="35000"
+                    />
+                  </div>
+                  <div>
+                    <label>Jami summa</label
+                    ><input id="foodTotal" readonly value="35 000 so‘m" />
+                  </div>
+                  <div>
+                    <button
+                      type="button"
+                      id="addFood"
+                      class="btn-primary"
+                      style="width: 100%"
+                    >
+                      + Zakaz qo‘shish
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  style="
+                    display: flex;
+                    gap: 10px;
+                    align-items: center;
+                    flex-wrap: wrap;
+                    padding-top: 12px;
+                    border-top: 1px dashed var(--border);
+                  "
+                >
+                  <span
+                    style="
+                      font-size: 12.5px;
+                      font-weight: 700;
+                      color: var(--muted);
+                    "
+                    >🔄 Stolni ko‘chirish:</span
+                  >
+                  <select
+                    id="moveFromTable"
+                    style="width: auto; min-width: 140px; padding: 7px 10px"
+                  ></select>
+                  <span>➡️</span>
+                  <select
+                    id="moveToTable"
+                    style="width: auto; min-width: 140px; padding: 7px 10px"
+                  ></select>
+                  <button
+                    type="button"
+                    id="moveTableBtn"
+                    class="btn-secondary"
+                    style="padding: 7px 14px; font-size: 12.5px"
+                  >
+                    Ko‘chirish
+                  </button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Stollar paneli</h2>
+                    <p>
+                      Band — qizil, Bron qilingan — sariq, Bo‘sh — yashil. 👨‍🍳
+                      tugmasi — oshxona cheki
+                    </p>
+                  </div>
+                </div>
+                <div class="tables-grid" id="tablesGridContainer"></div>
+              </div>
+
+              <div class="card">
+                <div class="table-toolbar">
+                  <h3>Barcha faol zakazlar</h3>
+                  <input
+                    id="searchFood"
+                    class="search-input"
+                    placeholder="🔍 Stol yoki taom qidirish..."
+                  />
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Sana</th>
+                        <th>Stol</th>
+                        <th>Taom</th>
+                        <th>Miqdor</th>
+                        <th>Narxi</th>
+                        <th>Jami</th>
+                        <th class="num">Amal</th>
+                      </tr>
+                    </thead>
+                    <tbody id="foodRows"></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <!-- 2. STOL BRONLARI -->
+            <section class="panel" id="bookings">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Stol band qilish (Bron)</h2>
+                    <p>Mijozlar kelish vaqtini oldindan belgilab qo‘ying</p>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div>
+                    <label>Sana</label><input type="date" id="bookDate" />
+                  </div>
+                  <div>
+                    <label>Vaqt</label
+                    ><input type="time" id="bookTime" value="19:00" />
+                  </div>
+                  <div>
+                    <label>Stol</label
+                    ><select id="bookTableSelect"></select>
+                  </div>
+                  <div>
+                    <label>Mijoz ismi / Tel</label
+                    ><input
+                      id="bookGuest"
+                      placeholder="Masalan: Sardor +99890..."
+                    />
+                  </div>
+                  <div style="grid-column: span 3">
+                    <label>Izoh (mehmonlar soni)</label
+                    ><input
+                      id="bookNote"
+                      placeholder="Masalan: 4 kishi, burchakdagi stol"
+                    />
+                  </div>
+                  <div>
+                    <button
+                      type="button"
+                      id="addBookingBtn"
+                      class="btn-primary"
+                      style="width: 100%"
+                    >
+                      + Bron qo‘shish
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="table-toolbar"><h3>Faol bronlar ro‘yxati</h3></div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Sana</th>
+                        <th>Vaqt</th>
+                        <th>Stol</th>
+                        <th>Mijoz</th>
+                        <th>Izoh</th>
+                        <th class="num">Amal</th>
+                      </tr>
+                    </thead>
+                    <tbody id="bookingRows"></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <!-- 3. NASIYA (QARZ DAFTARI) -->
+            <section class="panel" id="debts">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Nasiya (Qarz daftari)</h2>
+                    <p>
+                      Chek yopilganda "Nasiya" tanlangan yoki qo‘lda kiritilgan
+                      mijoz qarzlari
+                    </p>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div>
+                    <label>Sana</label><input type="date" id="debtDate" />
+                  </div>
+                  <div>
+                    <label>Mijoz ismi / Telefon</label
+                    ><input
+                      id="debtName"
+                      placeholder="Masalan: Jasur +99891..."
+                    />
+                  </div>
+                  <div>
+                    <label>Izoh (Stol/Taom)</label
+                    ><input
+                      id="debtNote"
+                      placeholder="Masalan: Stol #2 tushlik"
+                    />
+                  </div>
+                  <div>
+                    <label>Qarz summasi (so‘m)</label
+                    ><input
+                      id="debtAmount"
+                      type="number"
+                      min="0"
+                      placeholder="50000"
+                    />
+                  </div>
+                  <div style="grid-column: span 4">
+                    <button
+                      type="button"
+                      id="addDebtBtn"
+                      class="btn-primary"
+                      style="width: 100%"
+                    >
+                      + Nasiya yozish
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="table-toolbar">
+                  <h3>
+                    To‘lanmagan nasiyalar (Jami:
+                    <span id="totalDebtsSum" style="color: #d97706">0 so‘m</span
+                    >)
+                  </h3>
+                  <input
+                    id="searchDebts"
+                    class="search-input"
+                    placeholder="🔍 Mijoz qidirish..."
+                  />
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Sana</th>
+                        <th>Mijoz</th>
+                        <th>Izoh</th>
+                        <th>Summa</th>
+                        <th class="num">Amal</th>
+                      </tr>
+                    </thead>
+                    <tbody id="debtRows"></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <!-- 4. MENYU BOSHQARUVI -->
+            <section class="panel" id="menu">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Yangi taom / ichimlik qo‘shish</h2>
+                    <p>
+                      Menyuga yangi mahsulot qo‘shing yoki mavjudlarini
+                      o‘chiring
+                    </p>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div>
+                    <label>Taom / Ichimlik nomi</label
+                    ><input id="menuItemName" placeholder="Masalan: Lag‘mon" />
+                  </div>
+                  <div>
+                    <label>Kategoriya</label
+                    ><select id="menuItemCat">
+                      <option value="Taom">🍲 Taom</option>
+                      <option value="Shashlik">🍢 Shashlik</option>
+                      <option value="Ichimlik">🫖 Ichimlik</option>
+                      <option value="Salat/Non">🥗 Salat / Non</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Birlik</label
+                    ><select id="menuItemUnit">
+                      <option value="pors">pors</option>
+                      <option value="dona">dona</option>
+                      <option value="litr">litr</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Narxi (so‘m)</label
+                    ><input
+                      id="menuItemPrice"
+                      type="number"
+                      min="0"
+                      placeholder="25000"
+                    />
+                  </div>
+                  <div style="grid-column: span 4">
+                    <button
+                      type="button"
+                      id="addMenuItemBtn"
+                      class="btn-primary"
+                      style="width: 100%"
+                    >
+                      + Menyuga qo‘shish
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="table-toolbar">
+                  <h3>Menyu ro‘yxati</h3>
+                  <input
+                    id="searchMenu"
+                    class="search-input"
+                    placeholder="🔍 Taom qidirish..."
+                  />
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Taom nomi</th>
+                        <th>Kategoriya</th>
+                        <th>Birlik</th>
+                        <th>Narxi</th>
+                        <th class="num">Amal</th>
+                      </tr>
+                    </thead>
+                    <tbody id="menuRows"></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <!-- 5. OMBOR QOLDIG'I -->
+            <section class="panel" id="warehouse">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Ombor (Sklad) qoldig‘i va o‘rtacha tannarx</h2>
+                    <p>
+                      Kirim qilingan va sotilgan mahsulotlar asosida qolgan
+                      zaxira va o‘rtacha kirim narxi
+                    </p>
+                  </div>
+                  <div style="display: flex; gap: 8px; align-items: center">
+                    <label style="margin: 0; font-size: 12px"
+                      >Kam qolgan chegara:</label
+                    >
+                    <input
+                      type="number"
+                      id="lowStockThreshold"
+                      min="0"
+                      value="5"
+                      style="width: 75px; padding: 6px 10px"
+                    />
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Tovar nomi</th>
+                        <th>Kirim</th>
+                        <th>Sotilgan</th>
+                        <th>Qoldiq</th>
+                        <th>O‘rtacha narx</th>
+                        <th>Holat</th>
+                        <th>Birlik</th>
+                      </tr>
+                    </thead>
+                    <tbody id="warehouseRows"></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <!-- 6. TOVARLAR KIRIMI -->
+            <section class="panel" id="incoming">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Yangi mahsulot kirimi</h2>
+                    <p>
+                      Omborga olib kelingan xomashyo va mahsulotlarni kiriting
+                    </p>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div>
+                    <label>Sana</label><input type="date" id="inDate" />
+                  </div>
+                  <div>
+                    <label>Tovar nomi</label
+                    ><input id="inName" placeholder="Masalan: go‘sht" />
+                  </div>
+                  <div>
+                    <label>Miqdor</label
+                    ><input
+                      id="inQty"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="0"
+                    />
+                  </div>
+                  <div>
+                    <label>O‘lchov birligi</label
+                    ><select id="inUnit">
+                      <option>kg</option>
+                      <option>litr</option>
+                      <option>dona</option>
+                      <option>qop</option>
+                      <option>pachka</option>
+                      <option>boshqa</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Birlik narxi (so‘m)</label
+                    ><input
+                      id="inPrice"
+                      type="number"
+                      min="0"
+                      placeholder="0"
+                    />
+                  </div>
+                  <div>
+                    <label>Jami summa</label
+                    ><input id="inTotal" readonly value="0 so‘m" />
+                  </div>
+                  <div style="grid-column: span 2">
+                    <button
+                      type="button"
+                      id="addIncoming"
+                      class="btn-primary"
+                      style="width: 100%"
+                    >
+                      + Kirimni qo‘shish
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="table-toolbar">
+                  <h3>Kirimlar ro‘yxati</h3>
+                  <input
+                    id="searchIncoming"
+                    class="search-input"
+                    placeholder="🔍 Qidirish..."
+                  />
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Sana</th>
+                        <th>Tovar</th>
+                        <th>Miqdor</th>
+                        <th>Birlik</th>
+                        <th>Narxi</th>
+                        <th>Jami</th>
+                        <th class="num">Amal</th>
+                      </tr>
+                    </thead>
+                    <tbody id="incomingRows"></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <!-- 7. QO'SHIMCHA SAVDO -->
+            <section class="panel" id="sales">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Qo‘shimcha mahsulotlar savdosi</h2>
+                    <p>
+                      Ichimlik yoki boshqa mahsulotlar savdosini kiriting (ombor
+                      qoldig‘idan avtomatik kamayadi)
+                    </p>
+                  </div>
+                </div>
+                <div
+                  class="form-grid"
+                  style="grid-template-columns: repeat(3, 1fr)"
+                >
+                  <div>
+                    <label>Sana</label><input type="date" id="saleDate" />
+                  </div>
+                  <div>
+                    <label>Tovar nomi</label
+                    ><input id="saleName" placeholder="Masalan: Cola 0.5" />
+                  </div>
+                  <div>
+                    <label>Miqdor</label
+                    ><input
+                      id="saleQty"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="0"
+                    />
+                  </div>
+                  <div>
+                    <label>O‘lchov birligi</label
+                    ><select id="saleUnit">
+                      <option>dona</option>
+                      <option>litr</option>
+                      <option>kg</option>
+                      <option>pachka</option>
+                      <option>boshqa</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Birlik narxi (so‘m)</label
+                    ><input
+                      id="salePrice"
+                      type="number"
+                      min="0"
+                      placeholder="0"
+                    />
+                  </div>
+                  <div>
+                    <label>To‘lov turi</label
+                    ><select id="salePayMethod">
+                      <option value="Naqd">Naqd</option>
+                      <option value="Karta">Karta</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Jami summa</label
+                    ><input id="saleTotal" readonly value="0 so‘m" />
+                  </div>
+                  <div style="grid-column: span 2">
+                    <button
+                      type="button"
+                      id="addSale"
+                      class="btn-primary"
+                      style="width: 100%"
+                    >
+                      + Savdoni qo‘shish
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="table-toolbar">
+                  <h3>Sotilgan mahsulotlar</h3>
+                  <input
+                    id="searchSales"
+                    class="search-input"
+                    placeholder="🔍 Qidirish..."
+                  />
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Sana</th>
+                        <th>Tovar</th>
+                        <th>Miqdor</th>
+                        <th>Narxi</th>
+                        <th>To‘lov</th>
+                        <th>Jami</th>
+                        <th class="num">Amal</th>
+                      </tr>
+                    </thead>
+                    <tbody id="salesRows"></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <!-- 8. BOSHQA XARAJATLAR -->
+            <section class="panel" id="expenses">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Boshqa kundalik xarajatlar</h2>
+                    <p>Kommunal, soliq, paket, tozalash va boshqa chiqimlar</p>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div>
+                    <label>Sana</label><input type="date" id="expDate" />
+                  </div>
+                  <div>
+                    <label>Xarajat turi</label
+                    ><select id="expCat">
+                      <option value="Kommunal">
+                        💡 Kommunal (Elektr/Gaz/Suv)
+                      </option>
+                      <option value="Xo‘jalik">🧹 Xo‘jalik / Paket</option>
+                      <option value="Ijara/Soliq">🏛️ Ijara / Soliq</option>
+                      <option value="Boshqa">📌 Boshqa</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Izoh</label
+                    ><input
+                      id="expNote"
+                      placeholder="Masalan: Elektr hisoblagich"
+                    />
+                  </div>
+                  <div>
+                    <label>Summa (so‘m)</label
+                    ><input
+                      id="expAmount"
+                      type="number"
+                      min="0"
+                      placeholder="50000"
+                    />
+                  </div>
+                  <div style="grid-column: span 4">
+                    <button
+                      type="button"
+                      id="addExpenseBtn"
+                      class="btn-primary"
+                      style="width: 100%"
+                    >
+                      + Xarajat qo‘shish
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="table-toolbar">
+                  <h3>Xarajatlar ro‘yxati</h3>
+                  <input
+                    id="searchExpenses"
+                    class="search-input"
+                    placeholder="🔍 Qidirish..."
+                  />
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Sana</th>
+                        <th>Turi</th>
+                        <th>Izoh</th>
+                        <th>Summa</th>
+                        <th class="num">Amal</th>
+                      </tr>
+                    </thead>
+                    <tbody id="expenseRows"></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <!-- 9. ISHCHI HAQQI VA SMENA -->
+            <section class="panel" id="salaries">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Xodimlar smenasi (Kelish / Ketish vaqti)</h2>
+                    <p>
+                      Ofitsiant va xodimlarning ish vaqtini va soatlarini qayd
+                      etish
+                    </p>
+                  </div>
+                </div>
+                <div
+                  class="form-grid"
+                  style="grid-template-columns: repeat(4, 1fr)"
+                >
+                  <div>
+                    <label>Sana</label><input type="date" id="shiftDate" />
+                  </div>
+                  <div>
+                    <label>Xodim F.I.O.</label
+                    ><input
+                      id="shiftWorker"
+                      placeholder="Masalan: Jasur ofitsiant"
+                    />
+                  </div>
+                  <div>
+                    <label>Kelish vaqti</label
+                    ><input type="time" id="shiftIn" value="08:00" />
+                  </div>
+                  <div>
+                    <label>Ketish vaqti</label
+                    ><input type="time" id="shiftOut" value="18:00" />
+                  </div>
+                  <div style="grid-column: span 4">
+                    <button
+                      type="button"
+                      id="addShift"
+                      class="btn-primary"
+                      style="width: 100%"
+                    >
+                      + Smenani saqlash
+                    </button>
+                  </div>
+                </div>
+                <div class="table-wrap" style="margin-top: 16px">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Sana</th>
+                        <th>Xodim</th>
+                        <th>Keldi</th>
+                        <th>Ketdi</th>
+                        <th>Ish vaqti</th>
+                        <th class="num">Amal</th>
+                      </tr>
+                    </thead>
+                    <tbody id="shiftRows"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Ishchi haqqi to‘lovi</h2>
+                    <p>Berilgan maoshlarni yozib boring</p>
+                  </div>
+                </div>
+                <div
+                  class="form-grid"
+                  style="grid-template-columns: repeat(3, 1fr)"
+                >
+                  <div>
+                    <label>Sana</label><input type="date" id="salDate" />
+                  </div>
+                  <div>
+                    <label>Ishchi F.I.O.</label
+                    ><input id="salName" placeholder="Masalan: Anvar oshpaz" />
+                  </div>
+                  <div>
+                    <label>Summa (so‘m)</label
+                    ><input
+                      id="salAmount"
+                      type="number"
+                      min="0"
+                      placeholder="150000"
+                    />
+                  </div>
+                  <div style="grid-column: span 2">
+                    <label>Izoh</label
+                    ><input id="salNote" placeholder="Kunlik ish haqi" />
+                  </div>
+                  <div>
+                    <button
+                      type="button"
+                      id="addSalary"
+                      class="btn-primary"
+                      style="width: 100%"
+                    >
+                      + Maosh berish
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="table-toolbar">
+                  <h3>To‘langan ish haqlari</h3>
+                  <input
+                    id="searchSalaries"
+                    class="search-input"
+                    placeholder="🔍 Qidirish..."
+                  />
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Sana</th>
+                        <th>Ishchi F.I.O.</th>
+                        <th>Izoh</th>
+                        <th>Summa</th>
+                        <th class="num">Amal</th>
+                      </tr>
+                    </thead>
+                    <tbody id="salaryRows"></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <!-- 10. HISOBOT & KASSA YOPISH -->
+            <section class="panel" id="report">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Kunlik kassa va moliyaviy hisobot</h2>
+                    <p>
+                      Naqd/Karta bo‘linmasi, barcha xarajatlar va sof foyda
+                      hisobi
+                    </p>
+                  </div>
+                </div>
+                <div
+                  class="filters-row"
+                  style="
+                    display: flex;
+                    gap: 12px;
+                    align-items: end;
+                    flex-wrap: wrap;
+                    margin-bottom: 12px;
+                  "
+                >
+                  <div style="flex: 1; min-width: 150px">
+                    <label>Boshlanish sanasi</label
+                    ><input type="date" id="fromDate" />
+                  </div>
+                  <div style="flex: 1; min-width: 150px">
+                    <label>Tugash sanasi</label
+                    ><input type="date" id="toDate" />
+                  </div>
+                  <button type="button" id="makeReport" class="btn-primary">
+                    Hisobotni yangilash
+                  </button>
+                  <button
+                    type="button"
+                    id="closeRegisterBtn"
+                    class="btn-danger"
+                    style="padding: 11px 18px; font-weight: 700"
+                  >
+                    🔒 Kassani yopish (Arxivlash)
+                  </button>
+                </div>
+                <div
+                  class="quick-dates"
+                  style="display: flex; gap: 6px; margin-bottom: 20px"
+                >
+                  <button type="button" class="chip-btn" id="btnToday">
+                    Bugun
+                  </button>
+                  <button type="button" class="chip-btn" id="btnWeek">
+                    Shu hafta
+                  </button>
+                  <button type="button" class="chip-btn" id="btnMonth">
+                    Shu oy
+                  </button>
+                </div>
+                <div class="stats-grid">
+                  <div class="stat-box">
+                    <span>Tovarlar kirimi</span><strong id="rIncoming">0</strong
+                    ><small>so‘m</small>
+                  </div>
+                  <div class="stat-box">
+                    <span>Mahsulot savdosi</span><strong id="rSales">0</strong
+                    ><small>so‘m</small>
+                  </div>
+                  <div class="stat-box">
+                    <span>Taom savdosi</span><strong id="rFood">0</strong
+                    ><small>so‘m</small>
+                  </div>
+                  <div class="stat-box">
+                    <span>Jami savdo</span><strong id="rTotal">0</strong
+                    ><small>so‘m</small>
+                  </div>
+                </div>
+                <div class="stats-grid">
+                  <div class="stat-box">
+                    <span>Naqd tushum</span
+                    ><strong id="rCash" style="font-size: 18px; color: #059669"
+                      >0</strong
+                    ><small>so‘m</small>
+                  </div>
+                  <div class="stat-box">
+                    <span>Karta tushum</span
+                    ><strong id="rCard" style="font-size: 18px; color: #2563eb"
+                      >0</strong
+                    ><small>so‘m</small>
+                  </div>
+                  <div class="stat-box">
+                    <span>Boshqa xarajatlar</span
+                    ><strong
+                      id="rExpensesTotal"
+                      style="font-size: 18px; color: #ef4444"
+                      >0</strong
+                    ><small>so‘m</small>
+                  </div>
+                  <div class="stat-box">
+                    <span>Jami ishchi haqqi</span
+                    ><strong id="rSalariesTotal" style="font-size: 18px"
+                      >0</strong
+                    ><small>so‘m</small>
+                  </div>
+                </div>
+                <div class="stats-grid" style="grid-template-columns: 1fr 1fr">
+                  <div class="stat-box">
+                    <span>Sotilgan taomlar</span
+                    ><strong id="rPortions" style="font-size: 18px">0</strong
+                    ><small>porsiya / dona</small>
+                  </div>
+                  <div class="stat-box highlight">
+                    <span>YAKUNIY SOF FOYDA</span
+                    ><strong id="rDifference">0 so‘m</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Eng ko‘p sotilgan taomlar (Top-5)</h2>
+                    <p>Tanlangan davrda eng xaridorgir mahsulotlar</p>
+                  </div>
+                </div>
+                <div id="topDishesContainer" class="top-list"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Yopilgan kassalar (Arxiv)</h2>
+                    <p>Oldingi kunlarning yopilgan kassa natijalari</p>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Yopilgan sana</th>
+                        <th>Davr</th>
+                        <th>Jami savdo</th>
+                        <th>Jami xarajat</th>
+                        <th>Sof foyda</th>
+                      </tr>
+                    </thead>
+                    <tbody id="archiveRows"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div><h2>Eksport va zaxira</h2></div>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap">
+                  <button type="button" class="btn-secondary" id="exportXlsx">
+                    📊 Excel (.xlsx)
+                  </button>
+                  <button type="button" class="btn-secondary" id="exportCsv">
+                    📄 CSV yuklash
+                  </button>
+                  <button type="button" class="btn-secondary" id="backup">
+                    💾 Zaxiralash (JSON)
+                  </button>
+                  <label
+                    class="btn-secondary"
+                    style="
+                      display: inline-flex;
+                      align-items: center;
+                      margin: 0;
+                      cursor: pointer;
+                    "
+                    >📂 Zaxirani tiklash<input
+                      type="file"
+                      id="restore"
+                      accept=".json"
+                      style="display: none"
+                  /></label>
+                </div>
+              </div>
+            </section>
+
+            <!-- 11. TIZIM SOZLAMALARI -->
+            <section class="panel" id="settings">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Kafe va Chek ma’lumotlari</h2>
+                    <p>Termal chek tepasida va pastida chiqadigan matnlar</p>
+                  </div>
+                </div>
+                <div
+                  class="form-grid"
+                  style="grid-template-columns: repeat(2, 1fr)"
+                >
+                  <div>
+                    <label>Kafe nomi</label
+                    ><input id="setCafeName" placeholder="BOOK CAFE" />
+                  </div>
+                  <div>
+                    <label>Quyi sarlavha</label
+                    ><input
+                      id="setCafeSub"
+                      placeholder="Milliy taomlar va kitob choyxonasi"
+                    />
+                  </div>
+                  <div>
+                    <label>Manzil</label
+                    ><input
+                      id="setCafeAddr"
+                      placeholder="Qashqadaryo viloyati, Qarshi tumani, Beshkent shahri"
+                    />
+                  </div>
+                  <div>
+                    <label>Chek pastki matni</label
+                    ><input
+                      id="setCafeFooter"
+                      placeholder="Osh bo‘lsin! Xush kelibsiz!"
+                    />
+                  </div>
+                  <div style="grid-column: span 2">
+                    <button
+                      type="button"
+                      id="saveCafeInfoBtn"
+                      class="btn-primary"
+                    >
+                      Saqlash
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Stollar ro‘yxati va Kirish paroli</h2>
+                    <p>
+                      Stollarni qo‘shish/o‘chirish hamda tizim parolini
+                      yangilash
+                    </p>
+                  </div>
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    gap: 10px;
+                    margin-bottom: 14px;
+                    max-width: 420px;
+                  "
+                >
+                  <input
+                    id="newTableName"
+                    placeholder="Yangi stol nomi (masalan: Stol #7)"
+                  />
+                  <button
+                    type="button"
+                    id="addTableBtn"
+                    class="btn-primary"
+                    style="white-space: nowrap"
+                  >
+                    + Stol qo‘shish
+                  </button>
+                </div>
+                <div
+                  id="settingsTablesList"
+                  style="
+                    display: flex;
+                    gap: 8px;
+                    flex-wrap: wrap;
+                    margin-bottom: 22px;
+                  "
+                ></div>
+
+                <div
+                  style="
+                    border-top: 1px solid var(--border);
+                    padding-top: 18px;
+                    max-width: 420px;
+                  "
+                >
+                  <label>Yangi kirish paroli (PIN)</label>
+                  <div style="display: flex; gap: 10px">
+                    <input
+                      type="password"
+                      id="newPassInput"
+                      placeholder="Yangi parol (kamida 4 belgi)"
+                    />
+                    <button
+                      type="button"
+                      id="changePassBtn"
+                      class="btn-secondary"
+                      style="white-space: nowrap"
+                    >
+                      Parolni o‘zgartirish
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const STORAGE_KEY = "bookCafePOS_Data_v6";
+      const THEME_KEY = "bookCafeUITheme_v2";
+
+      function fmt(num) {
+        return Math.round(Number(num) || 0).toLocaleString("ru-RU");
+      }
+      function todayISO() {
+        const d = new Date();
+        const off = d.getTimezoneOffset();
+        return new Date(d.getTime() - off * 60000).toISOString().split("T")[0];
+      }
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+      function uid() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      }
+
+      const DEFAULT_MENU = [
+        {
+          id: "m1",
+          name: "Milliy Osh (Oliy)",
+          cat: "Taom",
+          unit: "pors",
+          price: 35000,
+        },
+        {
+          id: "m2",
+          name: "Milliy Osh (Oddiy)",
+          cat: "Taom",
+          unit: "pors",
+          price: 28000,
+        },
+        {
+          id: "m3",
+          name: "Jigar shashlik",
+          cat: "Shashlik",
+          unit: "dona",
+          price: 18000,
+        },
+        {
+          id: "m4",
+          name: "Qiyma shashlik",
+          cat: "Shashlik",
+          unit: "dona",
+          price: 15000,
+        },
+        {
+          id: "m5",
+          name: "Qozonkabob",
+          cat: "Taom",
+          unit: "pors",
+          price: 45000,
+        },
+        { id: "m6", name: "Norin", cat: "Taom", unit: "pors", price: 30000 },
+        { id: "m7", name: "Mastava", cat: "Taom", unit: "pors", price: 20000 },
+        {
+          id: "m8",
+          name: "Ko‘k choy",
+          cat: "Ichimlik",
+          unit: "dona",
+          price: 3000,
+        },
+        {
+          id: "m9",
+          name: "Qora choy",
+          cat: "Ichimlik",
+          unit: "dona",
+          price: 3000,
+        },
+        { id: "m10", name: "Non", cat: "Salat/Non", unit: "dona", price: 4000 },
+      ];
+
+      const DEFAULT_TABLES = [
+        "Stol #1",  
+        "Stol #2",
+        "Stol #3",
+        "Stol #4",
+        "Stol #5",
+        "Stol #6",
+        "VIP Xona",
+        "Yetkazib berish",
+      ];
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              passCode: parsed.passCode || "1234",
+              cafeInfo: parsed.cafeInfo || {
+                name: "BOOK CAFE",
+                sub: "Milliy taomlar va kitob choyxonasi",
+                addr: "Manzil: Qashqadaryo viloyati, Qarshi tumani, Beshkent shahri",
+                footer: "Osh bo‘lsin! Xush kelibsiz!",
+              },
+              tablesList:
+                parsed.tablesList && parsed.tablesList.length
+                  ? parsed.tablesList
+                  : [...DEFAULT_TABLES],
+              menuItems:
+                parsed.menuItems && parsed.menuItems.length
+                  ? parsed.menuItems
+                  : [...DEFAULT_MENU],
+              activeOrders: parsed.activeOrders || [],
+              bookings: parsed.bookings || [],
+              debts: parsed.debts || [],
+              closedFoodSales: parsed.closedFoodSales || [],
+              closedItemsHistory: parsed.closedItemsHistory || [],
+              incoming: parsed.incoming || [],
+              sales: parsed.sales || [],
+              expenses: parsed.expenses || [],
+              shifts: parsed.shifts || [],
+              salaries: parsed.salaries || [],
+              archives: parsed.archives || [],
+              receiptSeq: parsed.receiptSeq || 1,
+              serviceChargePct: parsed.serviceChargePct ?? 10,
+              lowStockThreshold: parsed.lowStockThreshold ?? 5,
+            };
+          }
+        } catch (e) {}
+        return {
+          passCode: "1234",
+          cafeInfo: {
+            name: "BOOK CAFE",
+            sub: "Milliy taomlar va kitob choyxonasi",
+            addr: "Manzil: Qashqadaryo viloyati, Qarshi tumani, Beshkent shahri",
+            footer: "Osh bo‘lsin! Xush kelibsiz!",
+          },
+          tablesList: [...DEFAULT_TABLES],
+          menuItems: [...DEFAULT_MENU],
+          activeOrders: [
+            {
+              id: uid(),
+              date: todayISO(),
+              table: "Stol #3",
+              name: "Milliy Osh (Oliy)",
+              qty: 2,
+              unit: "pors",
+              price: 35000,
+              total: 70000,
+            },
+            {
+              id: uid(),
+              date: todayISO(),
+              table: "Stol #3",
+              name: "Ko‘k choy",
+              qty: 1,
+              unit: "dona",
+              price: 3000,
+              total: 3000,
+            },
+            {
+              id: uid(),
+              date: todayISO(),
+              table: "Stol #3",
+              name: "Non",
+              qty: 2,
+              unit: "dona",
+              price: 4000,
+              total: 8000,
+            },
+          ],
+          bookings: [],
+          debts: [],
+          closedFoodSales: [],
+          closedItemsHistory: [],
+          incoming: [
+            {
+              id: uid(),
+              date: todayISO(),
+              name: "Go‘sht (Mol)",
+              qty: 15,
+              unit: "kg",
+              price: 85000,
+              total: 1275000,
+            },
+            {
+              id: uid(),
+              date: todayISO(),
+              name: "Cola 0.5",
+              qty: 48,
+              unit: "dona",
+              price: 6000,
+              total: 288000,
+            },
+          ],
+          sales: [
+            {
+              id: uid(),
+              date: todayISO(),
+              name: "Cola 0.5",
+              qty: 6,
+              unit: "dona",
+              price: 9000,
+              total: 54000,
+              payMethod: "Naqd",
+            },
+          ],
+          expenses: [],
+          shifts: [
+            {
+              id: uid(),
+              date: todayISO(),
+              worker: "Jasur ofitsiant",
+              timeIn: "08:00",
+              timeOut: "18:00",
+            },
+          ],
+          salaries: [],
+          archives: [],
+          receiptSeq: 1,
+          serviceChargePct: 10,
+          lowStockThreshold: 5,
+        };
+      }
+      let state = loadState();
+      let selectedPosCategory = "ALL";
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function applyCafeBranding() {
+        const c = state.cafeInfo;
+        $("brandTitle").textContent = c.name;
+        $("lockCafeTitle").textContent = c.name;
+        $("recCafeName").textContent = `☕ ${c.name} ☕`;
+        $("recCafeSub").textContent = c.sub;
+        $("recCafeAddr").textContent = c.addr;
+        $("recCafeFooter").textContent = c.footer;
+
+        $("setCafeName").value = c.name;
+        $("setCafeSub").value = c.sub;
+        $("setCafeAddr").value = c.addr;
+        $("setCafeFooter").value = c.footer;
+      }
+      applyCafeBranding();
+
+      $("saveCafeInfoBtn").addEventListener("click", () => {
+        state.cafeInfo = {
+          name: $("setCafeName").value.trim() || "BOOK CAFE",
+          sub:
+            $("setCafeSub").value.trim() ||
+            "Milliy taomlar va kitob choyxonasi",
+          addr: $("setCafeAddr").value.trim() || "",
+          footer: $("setCafeFooter").value.trim() || "Osh bo‘lsin!",
+        };
+        saveState();
+        applyCafeBranding();
+        toast("Kafe ma’lumotlari saqlandi");
+      });
+
+      document
+        .querySelectorAll("#posCategoryFilter .chip-btn")
+        .forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document
+              .querySelectorAll("#posCategoryFilter .chip-btn")
+              .forEach((b) => b.classList.remove("active-cat"));
+            btn.classList.add("active-cat");
+            selectedPosCategory = btn.dataset.cat;
+            syncSelectOptions();
+          });
+        });
+
+      function syncSelectOptions() {
+        const curTable = $("foodClientSelect").value;
+        $("foodClientSelect").innerHTML = state.tablesList
+          .map((t) => `<option value="${t}">${t}</option>`)
+          .join("");
+        if (state.tablesList.includes(curTable))
+          $("foodClientSelect").value = curTable;
+        else if (state.tablesList.includes("Stol #3"))
+          $("foodClientSelect").value = "Stol #3";
+
+        $("bookTableSelect").innerHTML = state.tablesList
+          .map((t) => `<option value="${t}">${t}</option>`)
+          .join("");
+
+        $("moveFromTable").innerHTML = state.tablesList
+          .map((t) => `<option value="${t}">${t}</option>`)
+          .join("");
+        $("moveToTable").innerHTML = state.tablesList
+          .map((t) => `<option value="${t}">${t}</option>`)
+          .join("");
+        if (state.tablesList.length > 1)
+          $("moveToTable").value = state.tablesList[1];
+
+        const filteredMenu =
+          selectedPosCategory === "ALL"
+            ? state.menuItems
+            : state.menuItems.filter((m) => m.cat === selectedPosCategory);
+        const listForSelect = filteredMenu.length
+          ? filteredMenu
+          : state.menuItems;
+
+        const curDish = $("foodNameSelect").value;
+        $("foodNameSelect").innerHTML = listForSelect
+          .map(
+            (m) =>
+              `<option value="${m.name}" data-price="${m.price}" data-unit="${m.unit}">${m.name} — ${fmt(m.price)}</option>`,
+          )
+          .join("");
+        if (listForSelect.some((m) => m.name === curDish))
+          $("foodNameSelect").value = curDish;
+        updateFoodForm();
+
+        $("quickMenuButtons").innerHTML = listForSelect
+          .slice(0, 8)
+          .map(
+            (m) =>
+              `<button type="button" class="quick-dish-btn" onclick="quickAddDish('${m.id}')">+ ${m.name}</button>`,
+          )
+          .join("");
+      }
+
+      function quickAddDish(menuId) {
+        const item = state.menuItems.find((m) => m.id === menuId);
+        if (!item) return;
+        const date = $("foodDate").value || todayISO();
+        const table = $("foodClientSelect").value;
+        const existing = state.activeOrders.find(
+          (o) =>
+            o.table === table && o.name === item.name && o.price === item.price,
+        );
+        if (existing) {
+          existing.qty = Math.round((existing.qty + 1) * 100) / 100;
+          existing.total = Math.round(existing.qty * existing.price);
+        } else {
+          state.activeOrders.push({
+            id: uid(),
+            date,
+            table,
+            name: item.name,
+            qty: 1,
+            unit: item.unit,
+            price: item.price,
+            total: item.price,
+          });
+        }
+        saveState();
+        renderTables();
+        toast(`${table}: +1 ${item.name}`);
+      }
+
+      function renderSettings() {
+        $("settingsTablesList").innerHTML = state.tablesList
+          .map(
+            (t) => `
+    <span style="display:inline-flex; align-items:center; gap:8px; background:var(--input-bg); border:1px solid var(--border); padding:6px 12px; border-radius:10px; font-weight:600;">
+      ${t}
+      <button type="button" onclick="removeTable('${t}')" style="border:none; background:none; color:#ef4444; font-weight:800; cursor:pointer;">✕</button>
+    </span>
+  `,
+          )
+          .join("");
+      }
+      $("addTableBtn").addEventListener("click", () => {
+        const name = $("newTableName").value.trim();
+        if (!name) return toast("Stol nomini kiriting!");
+        if (state.tablesList.includes(name))
+          return toast("Bunday stol allaqachon bor!");
+        state.tablesList.push(name);
+        $("newTableName").value = "";
+        saveState();
+        syncSelectOptions();
+        renderAll();
+        toast(`"${name}" qo‘shildi`);
+      });
+      function removeTable(tName) {
+        if (state.tablesList.length <= 1)
+          return toast("Kamida bitta stol qolishi kerak!");
+        if (state.activeOrders.some((o) => o.table === tName))
+          return toast("Band stolni o‘chirib bo‘lmaydi!");
+        state.tablesList = state.tablesList.filter((t) => t !== tName);
+        saveState();
+        syncSelectOptions();
+        renderAll();
+        toast(`"${tName}" o‘chirildi`);
+      }
+      $("changePassBtn").addEventListener("click", () => {
+        const p = $("newPassInput").value.trim();
+        if (p.length < 4)
+          return toast("Parol kamida 4 ta belgidan iborat bo‘lsin!");
+        state.passCode = p;
+        $("newPassInput").value = "";
+        saveState();
+        toast("Kirish paroli muvaffaqiyatli o‘zgartirildi!");
+      });
+
+      // STOL BRONLARI
+      $("addBookingBtn").addEventListener("click", () => {
+        const date = $("bookDate").value || todayISO();
+        const time = $("bookTime").value || "19:00";
+        const table = $("bookTableSelect").value;
+        const guest = $("bookGuest").value.trim();
+        const note = $("bookNote").value.trim();
+        if (!guest) return toast("Mijoz ismi yoki telefonini kiriting!");
+
+        state.bookings.push({ id: uid(), date, time, table, guest, note });
+        $("bookGuest").value = "";
+        $("bookNote").value = "";
+        saveState();
+        renderAll();
+        toast(`${table} bron qilindi`);
+      });
+      function deleteBooking(id) {
+        state.bookings = state.bookings.filter((b) => b.id !== id);
+        saveState();
+        renderAll();
+        toast("Bron bekor qilindi");
+      }
+      function renderBookings() {
+        const tbody = $("bookingRows");
+        if (!state.bookings.length) {
+          tbody.innerHTML =
+            '<tr><td colspan="6" class="empty">Hozircha bronlar yo‘q</td></tr>';
+          return;
+        }
+        tbody.innerHTML = state.bookings
+          .map(
+            (b) => `
+    <tr>
+      <td>${b.date}</td>
+      <td><strong>${b.time}</strong></td>
+      <td><strong>${b.table}</strong></td>
+      <td>${b.guest}</td>
+      <td>${b.note || "—"}</td>
+      <td class="num"><button type="button" class="btn-danger" onclick="deleteBooking('${b.id}')">Bekor qilish</button></td>
+    </tr>
+  `,
+          )
+          .join("");
+      }
+
+      // NASIYA (QARZ DAFTARI)
+      $("addDebtBtn").addEventListener("click", () => {
+        const date = $("debtDate").value || todayISO();
+        const name = $("debtName").value.trim();
+        const note = $("debtNote").value.trim() || "Nasiya";
+        const amount = parseFloat($("debtAmount").value) || 0;
+        if (!name || amount <= 0)
+          return toast("Mijoz ismi va summani kiriting!");
+
+        state.debts.push({
+          id: uid(),
+          date,
+          name,
+          note,
+          amount: Math.round(amount),
+        });
+        $("debtName").value = "";
+        $("debtNote").value = "";
+        $("debtAmount").value = "";
+        saveState();
+        renderDebts();
+        toast("Nasiya daftarga qo‘shildi");
+      });
+
+      function settleDebt(id, method) {
+        const d = state.debts.find((x) => x.id === id);
+        if (!d) return;
+        state.closedFoodSales.push({
+          id: uid(),
+          date: todayISO(),
+          table: "Nasiya to‘lovi",
+          name: `${d.name} (${d.note})`,
+          qty: 1,
+          unit: "dona",
+          price: d.amount,
+          total: d.amount,
+          payMethod: method,
+        });
+        state.debts = state.debts.filter((x) => x.id !== id);
+        saveState();
+        renderAll();
+        toast(`${d.name} qarzi (${method}) yopildi va kassaga qo‘shildi!`);
+      }
+
+      function renderDebts() {
+        const q = ($("searchDebts").value || "").toLowerCase().trim();
+        const list = state.debts.filter(
+          (d) =>
+            d.name.toLowerCase().includes(q) ||
+            d.note.toLowerCase().includes(q),
+        );
+        const total = state.debts.reduce((a, b) => a + b.amount, 0);
+        $("totalDebtsSum").textContent = fmt(total) + " so‘m";
+
+        const tbody = $("debtRows");
+        if (!list.length) {
+          tbody.innerHTML =
+            '<tr><td colspan="5" class="empty">To‘lanmagan nasiyalar yo‘q</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list
+          .map(
+            (d) => `
+    <tr>
+      <td>${d.date}</td>
+      <td><strong>${d.name}</strong></td>
+      <td>${d.note}</td>
+      <td><strong style="color:#d97706;">${fmt(d.amount)} so‘m</strong></td>
+      <td class="num">
+        <button type="button" class="btn-primary" style="padding:5px 9px; font-size:12px;" onclick="settleDebt('${d.id}', 'Naqd')">💵 Naqd yopish</button>
+        <button type="button" class="btn-secondary" style="padding:5px 9px; font-size:12px;" onclick="settleDebt('${d.id}', 'Karta')">💳 Karta</button>
+      </td>
+    </tr>
+  `,
+          )
+          .join("");
+      }
+      $("searchDebts").addEventListener("input", renderDebts);
+
+      // MENYU BOSHQARUVI
+      $("addMenuItemBtn").addEventListener("click", () => {
+        const name = $("menuItemName").value.trim();
+        const cat = $("menuItemCat").value;
+        const unit = $("menuItemUnit").value;
+        const price = parseFloat($("menuItemPrice").value) || 0;
+        if (!name || price <= 0) return toast("Taom nomi va narxini kiriting!");
+
+        state.menuItems.push({
+          id: uid(),
+          name,
+          cat,
+          unit,
+          price: Math.round(price),
+        });
+        $("menuItemName").value = "";
+        $("menuItemPrice").value = "";
+        saveState();
+        syncSelectOptions();
+        renderMenu();
+        toast(`"${name}" menyuga qo‘shildi`);
+      });
+      function deleteMenuItem(id) {
+        if (state.menuItems.length <= 1)
+          return toast("Menyuda kamida 1 ta mahsulot qolishi kerak");
+        state.menuItems = state.menuItems.filter((m) => m.id !== id);
+        saveState();
+        syncSelectOptions();
+        renderMenu();
+        toast("Menyudan o‘chirildi");
+      }
+      function renderMenu() {
+        const q = ($("searchMenu").value || "").toLowerCase().trim();
+        const list = state.menuItems.filter(
+          (m) =>
+            m.name.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q),
+        );
+        $("menuRows").innerHTML = list.length
+          ? list
+              .map(
+                (m) => `
+        <tr>
+          <td><strong>${m.name}</strong></td>
+          <td>${m.cat}</td>
+          <td>${m.unit}</td>
+          <td><strong>${fmt(m.price)} so‘m</strong></td>
+          <td class="num"><button type="button" class="btn-danger" onclick="deleteMenuItem('${m.id}')">O‘chirish</button></td>
+        </tr>
+      `,
+              )
+              .join("")
+          : '<tr><td colspan="5" class="empty">Taomlar topilmadi</td></tr>';
+      }
+      $("searchMenu").addEventListener("input", renderMenu);
+
+      $("serviceChargePct").value = state.serviceChargePct;
+      $("serviceChargePct").addEventListener("input", () => {
+        state.serviceChargePct = Math.max(
+          0,
+          Math.min(50, parseFloat($("serviceChargePct").value) || 0),
+        );
+        saveState();
+        renderTables();
+      });
+      $("lowStockThreshold").value = state.lowStockThreshold;
+      $("lowStockThreshold").addEventListener("input", () => {
+        state.lowStockThreshold = Math.max(
+          0,
+          parseFloat($("lowStockThreshold").value) || 0,
+        );
+        saveState();
+        renderWarehouse();
+      });
+
+      $("moveTableBtn").addEventListener("click", () => {
+        const fromT = $("moveFromTable").value;
+        const toT = $("moveToTable").value;
+        if (fromT === toT) return toast("Bir xil stol tanlandi!");
+        let moved = 0;
+        state.activeOrders.forEach((o) => {
+          if (o.table === fromT) {
+            o.table = toT;
+            moved++;
+          }
+        });
+        if (!moved) return toast(`${fromT} da ko‘chirish uchun zakaz yo‘q`);
+        saveState();
+        renderTables();
+        toast(`${fromT} zakazlari ${toT} ga ko‘chirildi`);
+      });
+
+      function applyTheme(theme) {
+        document.body.setAttribute("data-theme", theme);
+        localStorage.setItem(THEME_KEY, theme);
+        document
+          .querySelectorAll(".theme-btn")
+          .forEach((btn) =>
+            btn.classList.toggle("active", btn.dataset.setTheme === theme),
+          );
+      }
+      applyTheme(localStorage.getItem(THEME_KEY) || "coffee");
+      document
+        .querySelectorAll(".theme-btn")
+        .forEach((btn) =>
+          btn.addEventListener("click", () => applyTheme(btn.dataset.setTheme)),
+        );
+
+      function unlockApp() {
+        const val = $("loginPass").value.trim();
+        if (val === state.passCode) {
+          $("lockScreen").style.display = "none";
+          $("appRoot").style.display = "block";
+          $("loginErr").textContent = "";
+          $("loginPass").value = "";
+          sessionStorage.setItem("bc_unlocked", "1");
+          renderAll();
+        } else {
+          $("loginErr").textContent = "Noto‘g‘ri parol!";
+          $("lockCard").classList.remove("shake");
+          void $("lockCard").offsetWidth;
+          $("lockCard").classList.add("shake");
+        }
+      }
+      $("unlockBtn").addEventListener("click", unlockApp);
+      $("loginPass").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") unlockApp();
+      });
+      $("togglePassBtn").addEventListener("click", () => {
+        const inp = $("loginPass");
+        inp.type = inp.type === "password" ? "text" : "password";
+      });
+      $("lockNowBtn").addEventListener("click", () => {
+        sessionStorage.removeItem("bc_unlocked");
+        $("appRoot").style.display = "none";
+        $("lockScreen").style.display = "flex";
+      });
+      if (sessionStorage.getItem("bc_unlocked") === "1") {
+        $("lockScreen").style.display = "none";
+        $("appRoot").style.display = "block";
+      }
+
+      document.querySelectorAll(".nav-item[data-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll(".nav-item[data-tab]")
+            .forEach((b) => b.classList.remove("active"));
+          document
+            .querySelectorAll(".panel")
+            .forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          $(btn.dataset.tab).classList.add("active");
+          $("currentPageTitle").textContent = btn.dataset.title;
+          renderAll();
+        });
+      });
+
+      const calcDropdown = $("calcDropdown"),
+        calcScreen = $("calcScreen");
+      let calcExpression = "0";
+      $("calcToggleBtn").onclick = (e) => {
+        e.stopPropagation();
+        calcDropdown.classList.toggle("open");
+      };
+      document.addEventListener("click", (e) => {
+        if (!calcDropdown.contains(e.target) && e.target.id !== "calcToggleBtn")
+          calcDropdown.classList.remove("open");
+      });
+      function calcClear() {
+        calcExpression = "0";
+        calcScreen.textContent = calcExpression;
+      }
+      function calcAppend(val) {
+        calcExpression =
+          calcExpression === "0" && val !== "." ? val : calcExpression + val;
+        calcScreen.textContent = calcExpression;
+      }
+      function calcBack() {
+        calcExpression =
+          calcExpression.length > 1 ? calcExpression.slice(0, -1) : "0";
+        calcScreen.textContent = calcExpression;
+      }
+      function calcResult() {
+        try {
+          const clean = calcExpression.replace(/[^0-9+\-*/.]/g, "");
+          const res = Function('"use strict";return (' + clean + ")")();
+          calcExpression = Number.isFinite(res)
+            ? String(Math.round(res * 100) / 100)
+            : "0";
+        } catch {
+          calcExpression = "Xato";
+        }
+        calcScreen.textContent = calcExpression;
+      }
+
+      [
+        "foodDate",
+        "bookDate",
+        "debtDate",
+        "inDate",
+        "saleDate",
+        "expDate",
+        "shiftDate",
+        "salDate",
+        "fromDate",
+        "toDate",
+      ].forEach((id) => {
+        if ($(id)) $(id).value = todayISO();
+      });
+
+      function updateFoodForm() {
+        const opt = $("foodNameSelect").selectedOptions[0];
+        if (opt) {
+          $("foodPrice").value = opt.dataset.price || 0;
+          $("foodUnit").value = opt.dataset.unit || "pors";
+        }
+        calcFoodTotal();
+      }
+      function calcFoodTotal() {
+        const q = parseFloat($("foodQty").value) || 0;
+        const p = parseFloat($("foodPrice").value) || 0;
+        $("foodTotal").value = fmt(q * p) + " so‘m";
+      }
+      $("foodNameSelect").addEventListener("change", updateFoodForm);
+      $("foodQty").addEventListener("input", calcFoodTotal);
+      $("foodPrice").addEventListener("input", calcFoodTotal);
+
+      function calcInTotal() {
+        const q = parseFloat($("inQty").value) || 0;
+        const p = parseFloat($("inPrice").value) || 0;
+        $("inTotal").value = fmt(q * p) + " so‘m";
+      }
+      $("inQty").addEventListener("input", calcInTotal);
+      $("inPrice").addEventListener("input", calcInTotal);
+
+      function calcSaleTotal() {
+        const q = parseFloat($("saleQty").value) || 0;
+        const p = parseFloat($("salePrice").value) || 0;
+        $("saleTotal").value = fmt(q * p) + " so‘m";
+      }
+      $("saleQty").addEventListener("input", calcSaleTotal);
+      $("salePrice").addEventListener("input", calcSaleTotal);
+
+      // 1. STOLLAR VA ZAKAZLAR
+      $("addFood").addEventListener("click", () => {
+        const date = $("foodDate").value || todayISO();
+        const table = $("foodClientSelect").value;
+        const name = $("foodNameSelect").value;
+        const qty = parseFloat($("foodQty").value) || 0;
+        const unit = $("foodUnit").value;
+        const price = parseFloat($("foodPrice").value) || 0;
+        if (qty <= 0 || price < 0)
+          return toast("Miqdor va narxni to‘g‘ri kiriting!");
+
+        const existing = state.activeOrders.find(
+          (o) => o.table === table && o.name === name && o.price === price,
+        );
+        if (existing) {
+          existing.qty = Math.round((existing.qty + qty) * 100) / 100;
+          existing.total = Math.round(existing.qty * existing.price);
+        } else {
+          state.activeOrders.push({
+            id: uid(),
+            date,
+            table,
+            name,
+            qty,
+            unit,
+            price,
+            total: Math.round(qty * price),
+          });
+        }
+        saveState();
+        renderTables();
+        toast(`${table} ga "${name}" qo‘shildi`);
+      });
+
+      function changeOrderQty(id, delta) {
+        const item = state.activeOrders.find((o) => o.id === id);
+        if (!item) return;
+        item.qty = Math.round((item.qty + delta) * 100) / 100;
+        if (item.qty <= 0) {
+          state.activeOrders = state.activeOrders.filter((o) => o.id !== id);
+        } else {
+          item.total = Math.round(item.qty * item.price);
+        }
+        saveState();
+        renderTables();
+      }
+
+      function deleteActiveOrder(id) {
+        state.activeOrders = state.activeOrders.filter((o) => o.id !== id);
+        saveState();
+        renderTables();
+        toast("Zakaz o‘chirildi");
+      }
+
+      function selectTableForOrder(tableName) {
+        $("foodClientSelect").value = tableName;
+        $("foodQty").focus();
+        toast(`${tableName} tanlandi`);
+      }
+
+      function renderTables() {
+        const grid = $("tablesGridContainer");
+        grid.innerHTML = "";
+
+        state.tablesList.forEach((tName) => {
+          const orders = state.activeOrders.filter((o) => o.table === tName);
+          const booking = state.bookings.find((b) => b.table === tName);
+          const sub = orders.reduce((acc, o) => acc + o.total, 0);
+          const withService = Math.round(
+            sub * (1 + state.serviceChargePct / 100),
+          );
+
+          let statusCls = "free";
+          let statusLbl = "Bo‘sh";
+          let metaText = "Zakaz yo‘q";
+
+          if (orders.length > 0) {
+            statusCls = "occupied";
+            statusLbl = "Band";
+            metaText = `${orders.length} xil taom (+${state.serviceChargePct}% xizmat)`;
+          } else if (booking) {
+            statusCls = "reserved";
+            statusLbl = "Bron";
+            metaText = `Bron: ${booking.time} — ${booking.guest}`;
+          }
+
+          const card = document.createElement("div");
+          card.className = `table-card ${statusCls}`;
+          card.innerHTML = `
+      <span class="table-status">${statusLbl}</span>
+      <h3>${tName}</h3>
+      <div class="table-meta">${metaText}</div>
+      <div class="table-sum">${fmt(withService)} so‘m</div>
+      <div class="table-card-actions">
+        <button type="button" class="btn-secondary" style="flex:1; padding:7px 8px; font-size:12px;" onclick="selectTableForOrder('${tName}')">+ Qo‘shish</button>
+        ${orders.length > 0 ? `<button type="button" class="btn-secondary" style="padding:7px 9px; font-size:12px;" title="Oshxona cheki" onclick="openKitchenTicket('${tName}')">👨‍🍳</button>` : ""}
+        ${orders.length > 0 ? `<button type="button" class="btn-primary" style="flex:1; padding:7px 8px; font-size:12px;" onclick="openReceiptForTable('${tName}')">🧾 Chek</button>` : ""}
+      </div>
+    `;
+          grid.appendChild(card);
+        });
+
+        const q = ($("searchFood").value || "").toLowerCase().trim();
+        const filtered = state.activeOrders.filter(
+          (o) =>
+            o.table.toLowerCase().includes(q) ||
+            o.name.toLowerCase().includes(q),
+        );
+
+        const tbody = $("foodRows");
+        if (!filtered.length) {
+          tbody.innerHTML =
+            '<tr><td colspan="7" class="empty">Hozircha faol zakazlar yo‘q</td></tr>';
+          return;
+        }
+        tbody.innerHTML = filtered
+          .map(
+            (o) => `
+    <tr>
+      <td>${o.date}</td>
+      <td><strong>${o.table}</strong></td>
+      <td>${o.name}</td>
+      <td>
+        <div class="qty-step">
+          <button type="button" onclick="changeOrderQty('${o.id}', -1)">−</button>
+          <span>${o.qty} ${o.unit}</span>
+          <button type="button" onclick="changeOrderQty('${o.id}', 1)">+</button>
+        </div>
+      </td>
+      <td>${fmt(o.price)} so‘m</td>
+      <td><strong>${fmt(o.total)} so‘m</strong></td>
+      <td class="num"><button type="button" class="btn-danger" onclick="deleteActiveOrder('${o.id}')">O‘chirish</button></td>
+    </tr>
+  `,
+          )
+          .join("");
+      }
+      $("searchFood").addEventListener("input", renderTables);
+
+      // OSHXONA (KUXNYA) CHEKI MODALI
+      function openKitchenTicket(tableName) {
+        const orders = state.activeOrders.filter((o) => o.table === tableName);
+        if (!orders.length) return;
+        $("kitchenTime").textContent = new Date().toLocaleTimeString("uz-UZ", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+        $("kitchenTable").textContent = tableName;
+        $("kitchenItemsList").innerHTML = orders
+          .map(
+            (o) =>
+              `<li><span>${o.name}</span><strong>× ${o.qty} ${o.unit}</strong></li>`,
+          )
+          .join("");
+        $("kitchenModal").classList.add("open");
+      }
+      $("closeKitchenModal").addEventListener("click", () =>
+        $("kitchenModal").classList.remove("open"),
+      );
+      $("closeKitchenBtn2").addEventListener("click", () =>
+        $("kitchenModal").classList.remove("open"),
+      );
+      $("printKitchenBtn").addEventListener("click", () => {
+        window.print();
+        $("kitchenModal").classList.remove("open");
+      });
+
+      // MIJOZ TERMAL CHEK MODALI
+      let currentReceiptTable = null;
+      let currentReceiptBaseTotal = 0;
+      let currentReceiptFinalTotal = 0;
+      let isSampleReceipt = false;
+
+      $("receiptPayMethod").addEventListener("change", () => {
+        $("debtorFieldWrap").style.display =
+          $("receiptPayMethod").value === "Nasiya" ? "block" : "none";
+      });
+
+      function recalcReceiptTotals() {
+        const disc = Math.max(0, parseFloat($("receiptDiscount").value) || 0);
+        currentReceiptFinalTotal = Math.max(0, currentReceiptBaseTotal - disc);
+        $("receiptDiscountRow").style.display = disc > 0 ? "flex" : "none";
+        $("receiptDiscountSum").textContent = "−" + fmt(disc) + " so‘m";
+        $("receiptTotalSum").textContent =
+          fmt(currentReceiptFinalTotal) + " so‘m";
+
+        const given = parseFloat($("receiptCashGiven").value) || 0;
+        const diff =
+          given > 0 ? Math.max(0, given - currentReceiptFinalTotal) : 0;
+        $("receiptChange").textContent = fmt(diff) + " so‘m";
+      }
+      $("receiptDiscount").addEventListener("input", recalcReceiptTotals);
+      $("receiptCashGiven").addEventListener("input", recalcReceiptTotals);
+
+      function openReceiptForTable(tableName) {
+        const orders = state.activeOrders.filter((o) => o.table === tableName);
+        if (!orders.length) return toast("Bu stolda zakaz yo‘q");
+
+        currentReceiptTable = tableName;
+        isSampleReceipt = false;
+        const now = new Date();
+        $("receiptNumber").textContent =
+          "#CHK-" + String(state.receiptSeq).padStart(3, "0");
+        $("receiptDate").textContent = now.toLocaleString("uz-UZ");
+        $("receiptStol").textContent = tableName;
+        $("printReceiptBtn").textContent = "🖨️ Chek chiqarish va stolni yopish";
+
+        let sub = 0;
+        $("receiptItemsList").innerHTML = orders
+          .map((o) => {
+            sub += o.total;
+            return `<li><span>${o.name} × ${o.qty} ${o.unit}</span><span>${fmt(o.total)} so‘m</span></li>`;
+          })
+          .join("");
+
+        const svcPct = state.serviceChargePct;
+        const svcSum = Math.round(sub * (svcPct / 100));
+        currentReceiptBaseTotal = sub + svcSum;
+
+        $("receiptSubTotal").textContent = fmt(sub) + " so‘m";
+        $("receiptServicePct").textContent = svcPct;
+        $("receiptServiceSum").textContent = fmt(svcSum) + " so‘m";
+        $("receiptDiscount").value = "";
+        $("receiptCashGiven").value = "";
+        $("receiptPayMethod").value = "Naqd";
+        $("debtorFieldWrap").style.display = "none";
+        $("receiptDebtorName").value = "";
+        recalcReceiptTotals();
+        $("orderModal").classList.add("open");
+      }
+
+      $("sampleReceiptBtn").addEventListener("click", () => {
+        currentReceiptTable = null;
+        isSampleReceipt = true;
+        const now = new Date();
+        $("receiptNumber").textContent = "#CHK-NAMUNA";
+        $("receiptDate").textContent = now.toLocaleString("uz-UZ");
+        $("receiptStol").textContent = "Stol #3 (Namuna)";
+        $("printReceiptBtn").textContent = "🖨️ Chekni chop etish";
+
+        const sampleItems = [
+          { name: "Milliy Osh (Oliy)", qty: 2, unit: "pors", total: 70000 },
+          { name: "Ko‘k choy", qty: 1, unit: "dona", total: 3000 },
+          { name: "Non", qty: 2, unit: "dona", total: 8000 },
+        ];
+        const sub = sampleItems.reduce((a, b) => a + b.total, 0);
+        const svcPct = state.serviceChargePct;
+        const svcSum = Math.round(sub * (svcPct / 100));
+        currentReceiptBaseTotal = sub + svcSum;
+
+        $("receiptItemsList").innerHTML = sampleItems
+          .map(
+            (o) =>
+              `<li><span>${o.name} × ${o.qty} ${o.unit}</span><span>${fmt(o.total)} so‘m</span></li>`,
+          )
+          .join("");
+        $("receiptSubTotal").textContent = fmt(sub) + " so‘m";
+        $("receiptServicePct").textContent = svcPct;
+        $("receiptServiceSum").textContent = fmt(svcSum) + " so‘m";
+        $("receiptDiscount").value = "";
+        $("receiptCashGiven").value = "";
+        recalcReceiptTotals();
+        $("orderModal").classList.add("open");
+      });
+
+      function closeReceiptModal() {
+        $("orderModal").classList.remove("open");
+      }
+      $("closeOrderModal").addEventListener("click", closeReceiptModal);
+      $("closeModalBtn2").addEventListener("click", closeReceiptModal);
+
+      $("printReceiptBtn").addEventListener("click", () => {
+        const payMethod = $("receiptPayMethod").value || "Naqd";
+        if (!isSampleReceipt && currentReceiptTable && payMethod === "Nasiya") {
+          const debtor = $("receiptDebtorName").value.trim();
+          if (!debtor) return toast("Nasiya uchun mijoz ismini kiriting!");
+        }
+
+        window.print();
+        if (!isSampleReceipt && currentReceiptTable) {
+          const orders = state.activeOrders.filter(
+            (o) => o.table === currentReceiptTable,
+          );
+          if (orders.length) {
+            const orderDate = orders[0].date || todayISO();
+
+            if (payMethod === "Nasiya") {
+              const debtor = $("receiptDebtorName").value.trim();
+              state.debts.push({
+                id: uid(),
+                date: orderDate,
+                name: debtor,
+                note: `${currentReceiptTable} zakazi (#CHK-${String(state.receiptSeq).padStart(3, "0")})`,
+                amount: currentReceiptFinalTotal,
+              });
+            } else {
+              state.closedFoodSales.push({
+                id: uid(),
+                date: orderDate,
+                table: currentReceiptTable,
+                name: `${currentReceiptTable} zakazi`,
+                qty: orders.reduce((a, b) => a + (Number(b.qty) || 0), 0),
+                unit: "pors",
+                price: currentReceiptFinalTotal,
+                total: currentReceiptFinalTotal,
+                payMethod,
+              });
+            }
+
+            orders.forEach((o) => {
+              state.closedItemsHistory.push({
+                date: orderDate,
+                name: o.name,
+                qty: o.qty,
+                total: o.total,
+              });
+            });
+
+            state.activeOrders = state.activeOrders.filter(
+              (o) => o.table !== currentReceiptTable,
+            );
+            state.receiptSeq += 1;
+            saveState();
+            renderAll();
+            toast(
+              payMethod === "Nasiya"
+                ? `${currentReceiptTable} nasiya daftariga yozildi!`
+                : `${currentReceiptTable} (${payMethod}) yopildi va kassaga qo‘shildi`,
+            );
+          }
+        }
+        closeReceiptModal();
+      });
+
+      // OMBOR QOLDIG'I VA O'RTACHA TANNARX
+      function renderWarehouse() {
+        const map = {};
+        state.incoming.forEach((item) => {
+          const key = item.name.trim().toLowerCase();
+          if (!map[key])
+            map[key] = {
+              name: item.name.trim(),
+              inQty: 0,
+              inCost: 0,
+              outQty: 0,
+              unit: item.unit,
+            };
+          const q = Number(item.qty) || 0;
+          const tot = Number(item.total) || q * (Number(item.price) || 0);
+          map[key].inQty += q;
+          map[key].inCost += tot;
+        });
+        state.sales.forEach((item) => {
+          const key = item.name.trim().toLowerCase();
+          if (!map[key])
+            map[key] = {
+              name: item.name.trim(),
+              inQty: 0,
+              inCost: 0,
+              outQty: 0,
+              unit: item.unit,
+            };
+          map[key].outQty += Number(item.qty) || 0;
+        });
+
+        const rows = Object.values(map);
+        const tbody = $("warehouseRows");
+        if (!rows.length) {
+          tbody.innerHTML =
+            '<tr><td colspan="7" class="empty">Omborda ma’lumot yo‘q</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows
+          .map((r) => {
+            const rem = Math.round((r.inQty - r.outQty) * 100) / 100;
+            const avgPrice = r.inQty > 0 ? Math.round(r.inCost / r.inQty) : 0;
+            const isLow = rem <= state.lowStockThreshold;
+            const badge = isLow
+              ? `<span class="badge badge-low">⚠️ Kam qoldi</span>`
+              : `<span class="badge badge-ok">✅ Yetarli</span>`;
+            return `
+      <tr>
+        <td><strong>${r.name}</strong></td>
+        <td>${r.inQty}</td>
+        <td>${r.outQty}</td>
+        <td style="font-weight:800; color:${isLow ? "#ef4444" : "#10b981"}">${rem}</td>
+        <td>${fmt(avgPrice)} so‘m</td>
+        <td>${badge}</td>
+        <td>${r.unit}</td>
+      </tr>
+    `;
+          })
+          .join("");
+      }
+
+      // TOVARLAR KIRIMI
+      $("addIncoming").addEventListener("click", () => {
+        const date = $("inDate").value || todayISO();
+        const name = $("inName").value.trim();
+        const qty = parseFloat($("inQty").value) || 0;
+        const unit = $("inUnit").value;
+        const price = parseFloat($("inPrice").value) || 0;
+        if (!name || qty <= 0)
+          return toast("Tovar nomi va miqdorini kiriting!");
+
+        state.incoming.push({
+          id: uid(),
+          date,
+          name,
+          qty,
+          unit,
+          price,
+          total: Math.round(qty * price),
+        });
+        $("inName").value = "";
+        $("inQty").value = "";
+        $("inPrice").value = "";
+        calcInTotal();
+        saveState();
+        renderAll();
+        toast("Kirim qo‘shildi");
+      });
+
+      function deleteIncoming(id) {
+        state.incoming = state.incoming.filter((x) => x.id !== id);
+        saveState();
+        renderAll();
+      }
+
+      function renderIncoming() {
+        const q = ($("searchIncoming").value || "").toLowerCase().trim();
+        const list = state.incoming.filter(
+          (x) => x.name.toLowerCase().includes(q) || x.date.includes(q),
+        );
+        const tbody = $("incomingRows");
+        if (!list.length) {
+          tbody.innerHTML =
+            '<tr><td colspan="7" class="empty">Kirimlar topilmadi</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list
+          .map(
+            (x) => `
+    <tr>
+      <td>${x.date}</td>
+      <td><strong>${x.name}</strong></td>
+      <td>${x.qty}</td>
+      <td>${x.unit}</td>
+      <td>${fmt(x.price)} so‘m</td>
+      <td><strong>${fmt(x.total)} so‘m</strong></td>
+      <td class="num"><button type="button" class="btn-danger" onclick="deleteIncoming('${x.id}')">O‘chirish</button></td>
+    </tr>
+  `,
+          )
+          .join("");
+      }
+      $("searchIncoming").addEventListener("input", renderIncoming);
+
+      // QO'SHIMCHA SAVDO
+      $("addSale").addEventListener("click", () => {
+        const date = $("saleDate").value || todayISO();
+        const name = $("saleName").value.trim();
+        const qty = parseFloat($("saleQty").value) || 0;
+        const unit = $("saleUnit").value;
+        const price = parseFloat($("salePrice").value) || 0;
+        const payMethod = $("salePayMethod").value || "Naqd";
+        if (!name || qty <= 0)
+          return toast("Mahsulot nomi va miqdorini kiriting!");
+
+        state.sales.push({
+          id: uid(),
+          date,
+          name,
+          qty,
+          unit,
+          price,
+          total: Math.round(qty * price),
+          payMethod,
+        });
+        $("saleName").value = "";
+        $("saleQty").value = "";
+        $("salePrice").value = "";
+        calcSaleTotal();
+        saveState();
+        renderAll();
+        toast("Savdo qo‘shildi");
+      });
+
+      function deleteSale(id) {
+        state.sales = state.sales.filter((x) => x.id !== id);
+        saveState();
+        renderAll();
+      }
+
+      function renderSales() {
+        const q = ($("searchSales").value || "").toLowerCase().trim();
+        const list = state.sales.filter(
+          (x) => x.name.toLowerCase().includes(q) || x.date.includes(q),
+        );
+        const tbody = $("salesRows");
+        if (!list.length) {
+          tbody.innerHTML =
+            '<tr><td colspan="7" class="empty">Qo‘shimcha savdo yo‘q</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list
+          .map(
+            (x) => `
+    <tr>
+      <td>${x.date}</td>
+      <td><strong>${x.name}</strong></td>
+      <td>${x.qty} ${x.unit}</td>
+      <td>${fmt(x.price)} so‘m</td>
+      <td><span class="badge ${x.payMethod === "Karta" ? "badge-card" : "badge-cash"}">${x.payMethod || "Naqd"}</span></td>
+      <td><strong>${fmt(x.total)} so‘m</strong></td>
+      <td class="num"><button type="button" class="btn-danger" onclick="deleteSale('${x.id}')">O‘chirish</button></td>
+    </tr>
+  `,
+          )
+          .join("");
+      }
+      $("searchSales").addEventListener("input", renderSales);
+
+      // BOSHQA XARAJATLAR
+      $("addExpenseBtn").addEventListener("click", () => {
+        const date = $("expDate").value || todayISO();
+        const cat = $("expCat").value;
+        const note = $("expNote").value.trim() || cat;
+        const amount = parseFloat($("expAmount").value) || 0;
+        if (amount <= 0) return toast("Xarajat summasini kiriting!");
+
+        state.expenses.push({
+          id: uid(),
+          date,
+          cat,
+          note,
+          amount: Math.round(amount),
+        });
+        $("expNote").value = "";
+        $("expAmount").value = "";
+        saveState();
+        renderAll();
+        toast("Xarajat qo‘shildi");
+      });
+      function deleteExpense(id) {
+        state.expenses = state.expenses.filter((x) => x.id !== id);
+        saveState();
+        renderAll();
+      }
+      function renderExpenses() {
+        const q = ($("searchExpenses").value || "").toLowerCase().trim();
+        const list = state.expenses.filter(
+          (x) =>
+            x.note.toLowerCase().includes(q) || x.cat.toLowerCase().includes(q),
+        );
+        const tbody = $("expenseRows");
+        if (!list.length) {
+          tbody.innerHTML =
+            '<tr><td colspan="5" class="empty">Xarajatlar yo‘q</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list
+          .map(
+            (x) => `
+    <tr>
+      <td>${x.date}</td>
+      <td>${x.cat}</td>
+      <td>${x.note}</td>
+      <td><strong>${fmt(x.amount)} so‘m</strong></td>
+      <td class="num"><button type="button" class="btn-danger" onclick="deleteExpense('${x.id}')">O‘chirish</button></td>
+    </tr>
+  `,
+          )
+          .join("");
+      }
+      $("searchExpenses").addEventListener("input", renderExpenses);
+
+      // SMENA VA ISHCHI HAQQI
+      function calcShiftHours(tIn, tOut) {
+        if (!tIn || !tOut) return "—";
+        const [h1, m1] = tIn.split(":").map(Number);
+        const [h2, m2] = tOut.split(":").map(Number);
+        let mins = h2 * 60 + m2 - (h1 * 60 + m1);
+        if (mins < 0) mins += 24 * 60;
+        const hrs = Math.floor(mins / 60);
+        const remM = mins % 60;
+        return `${hrs} soat ${remM ? remM + " daq" : ""}`;
+      }
+
+      $("addShift").addEventListener("click", () => {
+        const date = $("shiftDate").value || todayISO();
+        const worker = $("shiftWorker").value.trim();
+        const timeIn = $("shiftIn").value;
+        const timeOut = $("shiftOut").value;
+        if (!worker) return toast("Xodim ismini kiriting!");
+
+        state.shifts.push({ id: uid(), date, worker, timeIn, timeOut });
+        $("shiftWorker").value = "";
+        saveState();
+        renderSalaries();
+        toast("Smena saqlandi");
+      });
+      function deleteShift(id) {
+        state.shifts = state.shifts.filter((x) => x.id !== id);
+        saveState();
+        renderSalaries();
+      }
+
+      $("addSalary").addEventListener("click", () => {
+        const date = $("salDate").value || todayISO();
+        const name = $("salName").value.trim();
+        const amount = parseFloat($("salAmount").value) || 0;
+        const note = $("salNote").value.trim() || "Ish haqi";
+        if (!name || amount <= 0)
+          return toast("Ishchi ismi va summani kiriting!");
+
+        state.salaries.push({
+          id: uid(),
+          date,
+          name,
+          amount: Math.round(amount),
+          note,
+        });
+        $("salName").value = "";
+        $("salAmount").value = "";
+        $("salNote").value = "";
+        saveState();
+        renderAll();
+        toast("Maosh qayd etildi");
+      });
+      function deleteSalary(id) {
+        state.salaries = state.salaries.filter((x) => x.id !== id);
+        saveState();
+        renderAll();
+      }
+
+      function renderSalaries() {
+        $("shiftRows").innerHTML = state.shifts.length
+          ? state.shifts
+              .map(
+                (s) => `
+        <tr>
+          <td>${s.date}</td>
+          <td><strong>${s.worker}</strong></td>
+          <td>${s.timeIn}</td>
+          <td>${s.timeOut}</td>
+          <td><strong>${calcShiftHours(s.timeIn, s.timeOut)}</strong></td>
+          <td class="num"><button type="button" class="btn-danger" onclick="deleteShift('${s.id}')">O‘chirish</button></td>
+        </tr>
+      `,
+              )
+              .join("")
+          : '<tr><td colspan="6" class="empty">Smenalar yo‘q</td></tr>';
+
+        const q = ($("searchSalaries").value || "").toLowerCase().trim();
+        const list = state.salaries.filter(
+          (s) =>
+            s.name.toLowerCase().includes(q) ||
+            s.note.toLowerCase().includes(q),
+        );
+        $("salaryRows").innerHTML = list.length
+          ? list
+              .map(
+                (s) => `
+        <tr>
+          <td>${s.date}</td>
+          <td><strong>${s.name}</strong></td>
+          <td>${s.note}</td>
+          <td><strong>${fmt(s.amount)} so‘m</strong></td>
+          <td class="num"><button type="button" class="btn-danger" onclick="deleteSalary('${s.id}')">O‘chirish</button></td>
+        </tr>
+      `,
+              )
+              .join("")
+          : '<tr><td colspan="5" class="empty">To‘langan ish haqlari yo‘q</td></tr>';
+      }
+      $("searchSalaries").addEventListener("input", renderSalaries);
+
+      // HISOBOT VA TOP TAOMLAR
+      function inRange(dateStr, from, to) {
+        if (from && dateStr < from) return false;
+        if (to && dateStr > to) return false;
+        return true;
+      }
+
+      function renderReport() {
+        const from = $("fromDate").value;
+        const to = $("toDate").value;
+
+        const incSum = state.incoming
+          .filter((x) => inRange(x.date, from, to))
+          .reduce((a, b) => a + b.total, 0);
+        const expSum = state.expenses
+          .filter((x) => inRange(x.date, from, to))
+          .reduce((a, b) => a + b.amount, 0);
+        const filteredSales = state.sales.filter((x) =>
+          inRange(x.date, from, to),
+        );
+        const salesSum = filteredSales.reduce((a, b) => a + b.total, 0);
+
+        const closedFoods = state.closedFoodSales.filter((x) =>
+          inRange(x.date, from, to),
+        );
+        const activeFoods = state.activeOrders.filter((x) =>
+          inRange(x.date, from, to),
+        );
+        const allFoods = [...closedFoods, ...activeFoods];
+
+        const foodSum = allFoods.reduce((a, b) => a + b.total, 0);
+        const portions = allFoods.reduce((a, b) => a + (Number(b.qty) || 0), 0);
+        const salSum = state.salaries
+          .filter((x) => inRange(x.date, from, to))
+          .reduce((a, b) => a + b.amount, 0);
+
+        let cashSum = filteredSales
+          .filter((x) => (x.payMethod || "Naqd") === "Naqd")
+          .reduce((a, b) => a + b.total, 0);
+        let cardSum = filteredSales
+          .filter((x) => x.payMethod === "Karta")
+          .reduce((a, b) => a + b.total, 0);
+
+        closedFoods.forEach((x) => {
+          if (x.payMethod === "Karta") cardSum += x.total;
+          else cashSum += x.total;
+        });
+        activeFoods.forEach((x) => {
+          cashSum += x.total;
+        });
+
+        const totalRev = salesSum + foodSum;
+        const totalExp = incSum + salSum + expSum;
+        const profit = totalRev - totalExp;
+
+        $("rIncoming").textContent = fmt(incSum);
+        $("rSales").textContent = fmt(salesSum);
+        $("rFood").textContent = fmt(foodSum);
+        $("rTotal").textContent = fmt(totalRev);
+        $("rCash").textContent = fmt(cashSum);
+        $("rCard").textContent = fmt(cardSum);
+        $("rExpensesTotal").textContent = fmt(expSum);
+        $("rSalariesTotal").textContent = fmt(salSum);
+        $("rPortions").textContent = `${Math.round(portions * 10) / 10}`;
+        $("rDifference").textContent = `${fmt(profit)} so‘m`;
+
+        const dishMap = {};
+        [...state.closedItemsHistory, ...activeFoods]
+          .filter((x) => inRange(x.date, from, to))
+          .forEach((item) => {
+            if (!dishMap[item.name])
+              dishMap[item.name] = { name: item.name, qty: 0, total: 0 };
+            dishMap[item.name].qty += Number(item.qty) || 0;
+            dishMap[item.name].total += Number(item.total) || 0;
+          });
+        const topDishes = Object.values(dishMap)
+          .sort((a, b) => b.total - a.total)
+          .slice(0, 5);
+        const maxVal = topDishes.length ? topDishes[0].total : 1;
+
+        $("topDishesContainer").innerHTML = topDishes.length
+          ? topDishes
+              .map((d) => {
+                const pct = Math.max(8, Math.round((d.total / maxVal) * 100));
+                return `
+          <div class="top-row">
+            <div class="top-row-head">
+              <span>${d.name} (${d.qty} ta)</span>
+              <span>${fmt(d.total)} so‘m</span>
+            </div>
+            <div class="top-bar-bg"><div class="top-bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+              })
+              .join("")
+          : '<p style="color:var(--muted);">Tanlangan davrda sotilgan taomlar ma’lumoti yo‘q</p>';
+
+        $("archiveRows").innerHTML = state.archives.length
+          ? state.archives
+              .map(
+                (a) => `
+        <tr>
+          <td>${a.closedAt}</td>
+          <td>${a.period}</td>
+          <td>${fmt(a.revenue)} so‘m</td>
+          <td>${fmt(a.expenses)} so‘m</td>
+          <td><strong>${fmt(a.profit)} so‘m</strong></td>
+        </tr>
+      `,
+              )
+              .join("")
+          : '<tr><td colspan="5" class="empty">Arxivlangan kassalar yo‘q</td></tr>';
+      }
+
+      $("makeReport").addEventListener("click", renderReport);
+      $("btnToday").addEventListener("click", () => {
+        $("fromDate").value = todayISO();
+        $("toDate").value = todayISO();
+        renderReport();
+      });
+      $("btnWeek").addEventListener("click", () => {
+        const d = new Date();
+        d.setDate(d.getDate() - 7);
+        $("fromDate").value = d.toISOString().split("T")[0];
+        $("toDate").value = todayISO();
+        renderReport();
+      });
+      $("btnMonth").addEventListener("click", () => {
+        const d = new Date();
+        d.setDate(1);
+        $("fromDate").value = d.toISOString().split("T")[0];
+        $("toDate").value = todayISO();
+        renderReport();
+      });
+
+      $("closeRegisterBtn").addEventListener("click", () => {
+        if (
+          !confirm(
+            "Haqiqatan ham joriy davr hisobotini arxivlab, yopilgan savdolarni tozalaysizmi?",
+          )
+        )
+          return;
+        const from = $("fromDate").value || todayISO();
+        const to = $("toDate").value || todayISO();
+
+        const incSum = state.incoming
+          .filter((x) => inRange(x.date, from, to))
+          .reduce((a, b) => a + b.total, 0);
+        const expSum = state.expenses
+          .filter((x) => inRange(x.date, from, to))
+          .reduce((a, b) => a + b.amount, 0);
+        const salesSum = state.sales
+          .filter((x) => inRange(x.date, from, to))
+          .reduce((a, b) => a + b.total, 0);
+        const foodSum = state.closedFoodSales
+          .filter((x) => inRange(x.date, from, to))
+          .reduce((a, b) => a + b.total, 0);
+        const salSum = state.salaries
+          .filter((x) => inRange(x.date, from, to))
+          .reduce((a, b) => a + b.amount, 0);
+
+        const revenue = salesSum + foodSum;
+        const expenses = incSum + salSum + expSum;
+        const profit = revenue - expenses;
+
+        state.archives.unshift({
+          closedAt: new Date().toLocaleString("uz-UZ"),
+          period: `${from} — ${to}`,
+          revenue,
+          expenses,
+          profit,
+        });
+        state.closedFoodSales = [];
+        saveState();
+        renderAll();
+        toast("Kassa yopildi va arxivga saqlandi!");
+      });
+
+      // EKSPORT VA ZAXIRA
+      $("exportXlsx").addEventListener("click", () => {
+        if (typeof XLSX === "undefined")
+          return toast("XLSX kutubxonasi yuklanmadi");
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(
+          wb,
+          XLSX.utils.json_to_sheet(state.closedFoodSales),
+          "Yopilgan_Taomlar",
+        );
+        XLSX.utils.book_append_sheet(
+          wb,
+          XLSX.utils.json_to_sheet(state.incoming),
+          "Kirimlar",
+        );
+        XLSX.utils.book_append_sheet(
+          wb,
+          XLSX.utils.json_to_sheet(state.sales),
+          "Qoshimcha_Savdo",
+        );
+        XLSX.utils.book_append_sheet(
+          wb,
+          XLSX.utils.json_to_sheet(state.expenses),
+          "Boshqa_Xarajatlar",
+        );
+        XLSX.utils.book_append_sheet(
+          wb,
+          XLSX.utils.json_to_sheet(state.debts),
+          "Nasiya_Qarzlar",
+        );
+        XLSX.utils.book_append_sheet(
+          wb,
+          XLSX.utils.json_to_sheet(state.salaries),
+          "Ishchi_Haqqi",
+        );
+        XLSX.writeFile(wb, `BookCafe_Hisobot_${todayISO()}.xlsx`);
+        toast("Excel fayl yuklab olindi");
+      });
+
+      $("exportCsv").addEventListener("click", () => {
+        const rows = [["Tur", "Sana", "Nomi", "Miqdor", "Jami"]];
+        state.closedFoodSales.forEach((x) =>
+          rows.push(["Taom", x.date, x.name, x.qty, x.total]),
+        );
+        state.sales.forEach((x) =>
+          rows.push(["Savdo", x.date, x.name, x.qty, x.total]),
+        );
+        state.incoming.forEach((x) =>
+          rows.push(["Kirim", x.date, x.name, x.qty, x.total]),
+        );
+        state.expenses.forEach((x) =>
+          rows.push(["Xarajat", x.date, x.note, 1, x.amount]),
+        );
+        const csv = rows.map((r) => r.join(",")).join("\n");
+        const blob = new Blob(["\uFEFF" + csv], {
+          type: "text/csv;charset=utf-8;",
+        });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `BookCafe_${todayISO()}.csv`;
+        a.click();
+        toast("CSV fayl yuklandi");
+      });
+
+      $("backup").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], {
+          type: "application/json",
+        });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `BookCafe_Backup_${todayISO()}.json`;
+        a.click();
+        toast("Zaxira nusxa yuklandi");
+      });
+
+      $("restore").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            state = { ...loadState(), ...data };
+            saveState();
+            applyCafeBranding();
+            syncSelectOptions();
+            renderAll();
+            toast("Zaxira muvaffaqiyatli tiklandi!");
+          } catch {
+            toast("Fayl formati noto‘g‘ri!");
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      function renderAll() {
+        renderTables();
+        renderBookings();
+        renderDebts();
+        renderMenu();
+        renderWarehouse();
+        renderIncoming();
+        renderSales();
+        renderExpenses();
+        renderSalaries();
+        renderReport();
+        renderSettings();
+      }
+
+      syncSelectOptions();
+      renderAll();
+    </script>
+  </body>
+</html>
